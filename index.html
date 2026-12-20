@@ -87,6 +87,11 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .dmsg.err{color:#d64545}.dmsg.ok{color:#2f855a}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cf-turnstile{margin-top:10px;min-height:65px}
+.hizcta{flex-direction:column;justify-content:flex-start;padding-top:110px;min-height:auto;padding-bottom:40px;cursor:default}
+.hcard{position:relative;z-index:3;width:min(560px,100%);background:linear-gradient(180deg,#0d1a38,#1d3260);color:#eaf6ff;border-radius:22px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(10,30,70,.3)}
+.hcard svg{width:120px;height:80px}
+.hcard p{margin-top:10px;line-height:1.5;color:#cfe6ff}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;min-height:48px;padding:0 24px;border-radius:999px;background:linear-gradient(180deg,#3d8be0,#1f5fb0);color:#fff;font-weight:900;text-decoration:none}
 .dphoto{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dpbtn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#17325c;background:#f7fbff;border:2px dashed #9fbfe3;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
 .dpbtn:hover{border-color:#2b6cb0;background:#fff}
@@ -127,6 +132,9 @@ footer h3{font-size:1.6rem;font-weight:900}
 footer p{margin-top:8px;opacity:.7}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/192.png">
+<meta name="theme-color" content="#0d1a38">
 </head>
 <body>
 <canvas id="tracks"></canvas>
@@ -151,6 +159,15 @@ footer p{margin-top:8px;opacity:.7}
 </section>
 
 <div id="quiz-root"></div>
+
+<section class="hizcta" id="hiz">
+  <div class="head"><small>Hız Ölçer</small><h2>Pistte kaç km/sa'ya çıktın?</h2></div>
+  <div class="hcard">
+    <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 66a46 46 0 0 1 92 0" fill="none" stroke="#7fd3ff" stroke-width="10" stroke-linecap="round"/><path d="M60 66L88 34" stroke="#ffcf5a" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="66" r="8" fill="#fff"/></svg>
+    <p>Telefonunun GPS'iyle hızını ölç, bitince maksimum hızını, mesafeni ve grafiğini gör. İstersen 9:16 rapor olarak indir, hikâyende paylaş.</p>
+    <a class="hbtn" href="/hiz">Hız ölçeri aç</a>
+  </div>
+</section>
 
 <section class="defter" id="defter">
   <div class="head"><small>Pist Defteri</small><h2>Yetiye bir not bırak 📝</h2></div>
@@ -384,7 +401,7 @@ function frame(now){
 // iPhone dahil her cihazda çalışsın: kısa dokunuş/tık = atış, kaydırma = atış yok
 let down=null;
 function throwAt(x,y){const el=document.createElement('div');el.className='ball';fx.appendChild(el);balls.push({el,sx:W/2,sy:H+20,tx:x,ty:y,t0:performance.now()});}
-addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note,.qbox')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note,.qbox,.hcard')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
 addEventListener('pointerup',e=>{
   if(!down)return; const d=down; down=null;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12 && performance.now()-d.t<600) throwAt(e.clientX,e.clientY);
