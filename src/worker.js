@@ -36,6 +36,8 @@ async function ensure(db){
   await db.prepare("CREATE TABLE IF NOT EXISTS yorumlar (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, msg TEXT NOT NULL, emoji TEXT NOT NULL, t INTEGER NOT NULL)").run();
   // Onay sütunu: eski notlar onaylı (1) sayılır, yeniler 0 ile gelir.
   try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN ok INTEGER NOT NULL DEFAULT 1").run(); }catch(e){}
+  // Nota eklenen fotoğraf (küçültülmüş JPEG, base64)
+  try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN foto TEXT").run(); }catch(e){}
   ready=true;
 }
 // ---- Yönetim girişi (kullanıcı adı + şifre → 7 günlük imzalı oturum) ----
@@ -94,6 +96,18 @@ async function human(token, req, env){
   }catch(e){ return false; }
 }
 
+async function photo(req, env, url){
+  await ensure(env.DB);
+  const id=Number(url.searchParams.get('id'));
+  if(!Number.isInteger(id)||id<1) return new Response('Bulunamadı',{status:404});
+  const row=await env.DB.prepare("SELECT ok,foto FROM yorumlar WHERE id=?").bind(id).first();
+  if(!row||!row.foto) return new Response('Bulunamadı',{status:404});
+  // Onaylanmamış fotoğrafı sadece yönetici görebilir
+  if(!row.ok&&!(await isAdmin(req,env))) return new Response('Bulunamadı',{status:404});
+  const bin=Uint8Array.from(atob(row.foto.split(',')[1]),c=>c.charCodeAt(0));
+  return new Response(bin,{headers:{'Content-Type':'image/jpeg','Cache-Control':row.ok?'public, max-age=86400':'no-store','X-Content-Type-Options':'nosniff'}});
+}
+
 async function api(req, env, url){
   try{
     await ensure(env.DB);
@@ -101,10 +115,10 @@ async function api(req, env, url){
     if(req.method==='GET'){
       if(url.searchParams.get('bekleyen')){
         if(!(await isAdmin(req,env))) return json({error:'Yetkin yok'},403);
-        const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
+        const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
         return json({items:results});
       }
-      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT 40").all();
+      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT 40").all();
       return json({items:results});
     }
     if(req.method==='POST'){
@@ -119,7 +133,13 @@ async function api(req, env, url){
       if(!(await human(body.ts, req, env))) return json({error:'Robot olmadığını doğrula, sonra tekrar gönder 🤖'},400);
       const {results:pend}=await env.DB.prepare("SELECT COUNT(*) AS n FROM yorumlar WHERE ok=0").all();
       if(pend[0].n>=200) return json({error:'Onay kuyruğu dolu, biraz sonra tekrar dene.'},429);
-      await env.DB.prepare("INSERT INTO yorumlar (name,msg,emoji,t,ok) VALUES (?,?,?,?,0)").bind(name,msg,emoji,Date.now()).run();
+      let foto=null;
+      if(body.foto){
+        foto=String(body.foto);
+        if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(foto)) return json({error:'Fotoğraf okunamadı, başka bir fotoğraf dene.'},400);
+        if(foto.length>700000) return json({error:'Fotoğraf çok büyük.'},400);
+      }
+      await env.DB.prepare("INSERT INTO yorumlar (name,msg,emoji,t,ok,foto) VALUES (?,?,?,?,0,?)").bind(name,msg,emoji,Date.now(),foto).run();
       return json({ok:true,pending:true});
     }
     if(req.method==='PATCH'){
@@ -146,6 +166,7 @@ export default {
     const url=new URL(req.url);
     if(url.pathname==='/api/yorumlar') return api(req, env, url);
     if(url.pathname==='/api/giris') return login(req, env);
+    if(url.pathname==='/api/foto') return photo(req, env, url);
     return env.ASSETS.fetch(req);
   }
 };
