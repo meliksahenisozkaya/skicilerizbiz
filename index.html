@@ -6,216 +6,348 @@
 <title>Skiciyiz Biz</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(180deg,#ffffff 0%,#e8f2fc 50%,#dbe9f7 100%);min-height:100vh;overflow-x:hidden}
-.hero{background:linear-gradient(180deg,#0b1d3a 0%,#163a6b 55%,#2b6cb0 100%)}
-#tracks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#riders{position:fixed;inset:0;pointer-events:none;z-index:2}
-.rider{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;will-change:transform}
-.rider svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
-section{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px}
-.hero{flex-direction:column;text-align:center}
-.hero h1{font-size:clamp(2.8rem,10vw,6.5rem);font-weight:900;letter-spacing:-.02em;text-shadow:0 8px 40px rgba(0,0,0,.4);position:relative;z-index:3}
-.hero p{margin-top:14px;font-size:clamp(1rem,3.5vw,1.4rem);opacity:.9;position:relative;z-index:3}
-.hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-weight:600;opacity:.85;z-index:3;color:#17325c;text-align:center;font-size:.95rem}
-.hint span{display:block;font-size:1.6rem;animation:bob 1.6s ease-in-out infinite}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17325c;background:linear-gradient(180deg,#ffffff 0%,#eaf3fd 45%,#d9e8f7 100%);min-height:100vh;overflow-x:hidden;cursor:crosshair}
+#tracks,#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#tracks{z-index:2}
+#actors{position:fixed;inset:0;pointer-events:none;z-index:2}
+#snow{z-index:5}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+.actor{position:absolute;left:0;top:0;will-change:transform}
+.rider{width:56px;height:56px;margin:-28px 0 0 -28px}
+.rider svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 5px rgba(20,40,80,.25))}
+.rider.caught svg{animation:tumble .9s ease-out forwards}
+@keyframes tumble{to{transform:rotate(720deg) scale(.4);opacity:0}}
+.yeti{width:120px;height:140px;margin:-118px 0 0 -60px}
+.yeti svg{width:100%;height:100%;overflow:visible;transform-origin:50% 90%}
+.yeti .legL{animation:legs .32s ease-in-out infinite}
+.yeti .legR{animation:legs .32s ease-in-out infinite reverse}
+@keyframes legs{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.yeti .bod{animation:bounce .32s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-4px)}}
+.yeti.roar svg{animation:roar .6s ease-in-out}
+@keyframes roar{25%{transform:scale(1.18) rotate(-4deg)}50%{transform:scale(1.22) rotate(4deg)}75%{transform:scale(1.15) rotate(-2deg)}}
+.yeti .stars{opacity:0;transition:opacity .2s}
+.yeti.dizzy .stars{opacity:1}
+.yeti.dizzy .stars g{animation:spin 1s linear infinite;transform-origin:0 -112px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.yeti.dizzy .legL,.yeti.dizzy .legR,.yeti.dizzy .bod{animation:none}
+.bubble{position:absolute;left:0;top:0;background:#fff;color:#17325c;font-weight:800;font-size:14px;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 22px rgba(10,30,70,.25);border:2px solid #17325c;opacity:0;transition:opacity .2s}
+.bubble.on{opacity:1}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#17325c;border-bottom:0}
+.bubble.yeti-b{background:#dff1ff;font-size:16px}
+.ball{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dbe9f7 60%,#a9c3e0);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.poof{position:absolute;left:0;top:0;font-size:28px;transform:translate(-50%,-50%);animation:poof .6s ease-out forwards}
+@keyframes poof{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+#score{position:fixed;top:14px;right:14px;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:2px solid #17325c;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;box-shadow:0 8px 20px rgba(10,30,70,.2)}
+#score b{color:#d64545}
+#score i{font-style:normal;color:#2b6cb0}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(6px,-3px)}40%{transform:translate(-6px,3px)}60%{transform:translate(4px,2px)}80%{transform:translate(-3px,-2px)}}
+
+section{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:90px 20px}
+.hero{flex-direction:column;text-align:center;overflow:hidden;background:linear-gradient(180deg,#081326 0%,#13305e 45%,#3b5f9a 75%,#f3a76b 100%);color:#fff}
+.moon{position:absolute;top:9vh;right:12vw;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe8,#f3e6b5 70%);box-shadow:0 0 60px 20px rgba(255,240,190,.35)}
+.stars-bg{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 70% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 85% 35%,#fff,transparent),radial-gradient(1px 1px at 10% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 8%,#fff,transparent);opacity:.8}
+.layer{position:absolute;left:0;bottom:0;width:100%;will-change:transform}
+.l1{height:62vh;z-index:1}.l2{height:50vh;z-index:1}.l3{height:40vh;z-index:1}
+.hero .txt{position:relative;z-index:3;margin-top:-18vh}
+.hero h1{font-size:clamp(3rem,11vw,7.5rem);font-weight:900;letter-spacing:-.03em;line-height:1;filter:drop-shadow(0 6px 24px rgba(0,0,0,.45))}
+.hero h1 span{display:inline-block;animation:wob 3s ease-in-out infinite;background:linear-gradient(180deg,#ffffff 30%,#bfe3ff 70%,#7fbfff);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .04em}
+@keyframes wob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.hero .sub{margin-top:16px;font-size:clamp(1rem,3.4vw,1.35rem);font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hero .sub s{opacity:.7}
+.tip{display:inline-block;margin-top:18px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);font-weight:700;font-size:.95rem;backdrop-filter:blur(4px)}
+.hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-weight:800;z-index:3;text-align:center;font-size:.95rem;color:#17325c}
+.hint span{display:block;font-size:1.6rem;animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(8px)}}
-.mtn{position:absolute;left:0;bottom:0;width:100%;height:38vh;z-index:1}
+
 .row{display:flex;align-items:flex-start;gap:clamp(24px,6vw,80px);flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
-.card{position:relative;z-index:3;margin:var(--oy,0) 0 0 var(--ox,0);width:min(300px,78vw);background:#fff;color:#17325c;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.25,1.2)}
+.card{position:relative;z-index:3;margin:var(--oy,0) 0 0 var(--ox,0);width:min(300px,78vw);background:#fff;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(10,30,70,.3);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .5s cubic-bezier(.2,.9,.25,1.2);cursor:default}
 .card.show{opacity:1;transform:translateY(0) rotate(var(--r,0deg)) scale(1)}
+.card.show:hover{transform:translateY(-6px) rotate(0deg) scale(1.04)}
+.card::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(255,226,140,.85);transform:rotate(-3deg);box-shadow:0 2px 4px rgba(0,0,0,.1)}
 .card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#cfe6ff,#e9f3ff)}
-.card h3{margin-top:12px;font-size:1.25rem;font-weight:800}
-.card p{margin-top:2px;font-size:.95rem;opacity:.7}
-.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;opacity:.75;z-index:3;color:#17325c}
-@media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}}
-footer{text-align:center;padding:60px 20px 120px;font-weight:700;color:#17325c;position:relative;z-index:3}
+.card h3{margin-top:12px;font-size:1.3rem;font-weight:900}
+.card .role{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:#e5f0fb;font-size:.8rem;font-weight:800}
+.card p{margin-top:8px;font-size:.95rem;line-height:1.35;opacity:.8}
+.card .stat{margin-top:8px;font-size:.82rem;font-weight:800;color:#d64545}
+.head{position:absolute;top:26px;left:0;right:0;text-align:center;z-index:3}
+.head small{display:block;font-weight:800;letter-spacing:.25em;text-transform:uppercase;font-size:.78rem;opacity:.6}
+.head h2{font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:900;margin-top:4px}
+@media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}.head{position:relative;top:0;margin-bottom:30px}section{flex-direction:column}#score{font-size:12px;padding:6px 10px}}
+footer{text-align:center;padding:70px 20px 140px;font-weight:700;position:relative;z-index:3}
+footer h3{font-size:1.6rem;font-weight:900}
+footer p{margin-top:8px;opacity:.7}
 </style>
 </head>
 <body>
 <canvas id="tracks"></canvas>
-<div id="riders"></div>
+<div id="actors"></div>
 <canvas id="snow"></canvas>
+<div id="fx"></div>
+<div id="score">🦍 Yeti <b id="sy">0</b> – <b id="sk">0</b> Kayakçılar · ❄️ İsabet <i id="sh">0</i></div>
 
-<section class="hero">
-  <h1>Skiciyiz Biz</h1>
-  <p>Kar, rüzgar ve biz.</p>
-  <div class="hint">Aşağı kaydır<span>⌄</span></div>
-  <svg class="mtn" viewBox="0 0 1440 400" preserveAspectRatio="none"><path d="M0 400 L0 250 L220 110 L380 220 L600 50 L820 210 L1000 100 L1220 230 L1440 140 L1440 400 Z" fill="#e9f3ff"/><path d="M0 400 L0 320 L260 215 L520 330 L760 195 L1040 320 L1300 225 L1440 290 L1440 400 Z" fill="#fff"/></svg>
+<section class="hero" id="hero">
+  <div class="stars-bg"></div>
+  <div class="moon"></div>
+  <svg class="layer l1" data-sp=".15" viewBox="0 0 1440 500" preserveAspectRatio="none"><path d="M0 500 L0 260 L160 150 L300 230 L470 70 L640 210 L820 40 L980 200 L1150 90 L1300 190 L1440 120 L1440 500 Z" fill="#5d7fb3"/><path d="M470 70 L520 115 L495 110 L470 130 L445 108 L420 112 Z M820 40 L875 90 L845 85 L820 105 L795 86 L765 92 Z M1150 90 L1195 130 L1170 126 L1150 142 L1130 127 L1105 132 Z" fill="#eef5ff"/></svg>
+  <svg class="layer l2" data-sp=".3" viewBox="0 0 1440 400" preserveAspectRatio="none"><path d="M0 400 L0 230 L220 100 L380 210 L600 40 L820 200 L1000 90 L1220 220 L1440 130 L1440 400 Z" fill="#cfe0f5"/><path d="M600 40 L660 95 L630 90 L600 112 L572 92 L540 98 Z M220 100 L262 138 L238 134 L220 150 L200 136 L178 140 Z M1000 90 L1046 130 L1020 126 L1000 142 L980 128 L956 132 Z" fill="#fff"/></svg>
+  <svg class="layer l3" data-sp="0" viewBox="0 0 1440 400" preserveAspectRatio="none"><path d="M0 400 L0 300 L260 195 L520 310 L760 175 L1040 300 L1300 205 L1440 270 L1440 400 Z" fill="#fff"/>
+    <g fill="#2f6b57"><path d="M120 300 l14 -40 l14 40 Z"/><path d="M150 290 l11 -32 l11 32 Z"/><path d="M380 300 l14 -42 l14 42 Z"/><path d="M640 285 l12 -36 l12 36 Z"/><path d="M905 300 l15 -44 l15 44 Z"/><path d="M940 292 l11 -32 l11 32 Z"/><path d="M1180 290 l13 -38 l13 38 Z"/><path d="M1380 300 l12 -36 l12 36 Z"/></g>
+    <g fill="#fff"><path d="M128 278 l6 -18 l6 18 Z"/><path d="M388 276 l6 -18 l6 18 Z"/><path d="M914 276 l6 -20 l6 20 Z"/><path d="M1187 270 l6 -18 l6 18 Z"/></g></svg>
+  <div class="txt">
+    <h1><span>Skiciyiz</span> <span style="animation-delay:.4s">Biz</span></h1>
+    <p class="sub">Kayak yaparız. Snowboard yaparız. <s>Yetiden kaçarız.</s> Çoğunlukla yetiden kaçarız.</p>
+    <div class="tip">🎯 İpucu: Ekrana tıkla, yetiye kartopu at!</div>
+  </div>
+  <div class="hint">Kaydır… ama yetiye yakalanma<span>⌄</span></div>
 </section>
 
 <section>
-  <div class="tag">Ekip · 1</div>
+  <div class="head"><small>Ekip · 1</small><h2>Hâlâ kaçıyorlar 🏃</h2></div>
   <div class="row">
-    <div class="card" style="--r:-9deg;--oy:-60px;--ox:-40px"><img src="https://i.pravatar.cc/400?img=12" alt="Ekip üyesi 1"><h3>Skici 1</h3><p>Kayak</p></div>
-    <div class="card" style="--r:6deg;--oy:90px"><img src="https://i.pravatar.cc/400?img=47" alt="Ekip üyesi 2"><h3>Skici 2</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:-9deg;--oy:-40px;--ox:-40px"><img src="https://i.pravatar.cc/400?img=12" alt="Ekip üyesi 1"><h3>Skici 1</h3><span class="role">⛷️ Kayak</span><p>Uzmanlık alanı: frene basmadan inmek. (Fren nedir bilmiyor.)</p><div class="stat">Yeti tarafından yakalanma: 14 kez</div></div>
+    <div class="card" style="--r:6deg;--oy:100px"><img src="https://i.pravatar.cc/400?img=47" alt="Ekip üyesi 2"><h3>Skici 2</h3><span class="role">🏂 Snowboard</span><p>Yetiden kaçış rekoru ona ait. Kimse nasıl yaptığını bilmiyor.</p><div class="stat">Rekor: 4,2 saniye</div></div>
   </div>
 </section>
 
 <section>
-  <div class="tag">Ekip · 2</div>
+  <div class="head"><small>Ekip · 2</small><h2>Yeti bunları tanıyor 👀</h2></div>
   <div class="row">
-    <div class="card" style="--r:7deg;--oy:70px;--ox:30px"><img src="https://i.pravatar.cc/400?img=33" alt="Ekip üyesi 3"><h3>Skici 3</h3><p>Kayak</p></div>
-    <div class="card" style="--r:-5deg;--oy:-50px;--ox:60px"><img src="https://i.pravatar.cc/400?img=44" alt="Ekip üyesi 4"><h3>Skici 4</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:7deg;--oy:80px;--ox:30px"><img src="https://i.pravatar.cc/400?img=33" alt="Ekip üyesi 3"><h3>Skici 3</h3><span class="role">⛷️ Kayak</span><p>Teleferiğe binmek yerine yukarı kayarak çıkabileceğine inanıyor.</p><div class="stat">Başarı oranı: %0</div></div>
+    <div class="card" style="--r:-5deg;--oy:-30px;--ox:60px"><img src="https://i.pravatar.cc/400?img=44" alt="Ekip üyesi 4"><h3>Skici 4</h3><span class="role">🏂 Snowboard</span><p>"Düşmedim, karla temas kurdum." — her seferinde</p><div class="stat">Karla temas: sayılamadı</div></div>
   </div>
 </section>
 
 <section>
-  <div class="tag">Ekip · 3</div>
+  <div class="head"><small>Ekip · 3</small><h2>Kayıp ilanı hazırlanıyor 📋</h2></div>
   <div class="row">
-    <div class="card" style="--r:-6deg;--oy:20px;--ox:-70px"><img src="https://i.pravatar.cc/400?img=59" alt="Ekip üyesi 5"><h3>Skici 5</h3><p>Kayak</p></div>
-    <div class="card" style="--r:10deg;--oy:-40px;--ox:20px"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:-6deg;--oy:30px;--ox:-70px"><img src="https://i.pravatar.cc/400?img=59" alt="Ekip üyesi 5"><h3>Skici 5</h3><span class="role">⛷️ Kayak</span><p>Yetiyle arkadaş olduğunu iddia ediyor. Yeti bu konuda yorum yapmadı.</p><div class="stat">Yetiyle selfie: 1 (bulanık)</div></div>
+    <div class="card" style="--r:10deg;--oy:-30px;--ox:20px"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><span class="role">🏂 Snowboard</span><p>Ekibin sıcak çikolata sorumlusu. Pistte değil, kulübede bulunur.</p><div class="stat">İçilen sıcak çikolata: ∞</div></div>
   </div>
 </section>
 
-<footer>⛷️ Skiciyiz Biz 🏂</footer>
+<footer>
+  <h3>⛷️ Skiciyiz Biz 🏂</h3>
+  <p>Bu sitenin yapımında hiçbir yeti zarar görmemiştir.<br>Kayakçılar için aynı şeyi söyleyemiyoruz.</p>
+</footer>
 
 <script>
-// ---------- Karakterler (kuşbakışı) ----------
-function skierSVG(jacket, pants, helmet){
-  return `<svg viewBox="-32 -32 64 64">
-    <rect x="-11" y="-30" width="5" height="60" rx="2.5" fill="#1b1b1f"/>
-    <rect x="6" y="-30" width="5" height="60" rx="2.5" fill="#1b1b1f"/>
-    <line x1="-15" y1="-2" x2="-20" y2="22" stroke="#555" stroke-width="2" stroke-linecap="round"/>
-    <line x1="15" y1="-2" x2="20" y2="22" stroke="#555" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="0" cy="6" rx="9" ry="7" fill="${pants}"/>
-    <ellipse cx="0" cy="-1" rx="14" ry="8" fill="${jacket}"/>
-    <circle cx="-15" cy="-2" r="3" fill="${jacket}"/><circle cx="15" cy="-2" r="3" fill="${jacket}"/>
-    <circle cx="0" cy="6" r="7.5" fill="${helmet}"/>
-    <rect x="-5.5" y="9" width="11" height="3.5" rx="1.75" fill="#ffcf4a" opacity=".95"/>
-  </svg>`;
+// ================== ÇİZİMLER ==================
+function skierSVG(j,p,h){return `<svg viewBox="-32 -32 64 64">
+<rect x="-11" y="-30" width="5" height="60" rx="2.5" fill="#1b1b1f"/><rect x="6" y="-30" width="5" height="60" rx="2.5" fill="#1b1b1f"/>
+<line x1="-15" y1="-2" x2="-20" y2="22" stroke="#555" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="-2" x2="20" y2="22" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="0" cy="6" rx="9" ry="7" fill="${p}"/><ellipse cx="0" cy="-1" rx="14" ry="8" fill="${j}"/>
+<circle cx="-15" cy="-2" r="3" fill="${j}"/><circle cx="15" cy="-2" r="3" fill="${j}"/>
+<circle cx="0" cy="6" r="7.5" fill="${h}"/><rect x="-5.5" y="9" width="11" height="3.5" rx="1.75" fill="#ffcf4a"/></svg>`;}
+function boarderSVG(b,j,h){return `<svg viewBox="-32 -32 64 64">
+<g transform="rotate(-72)"><rect x="-30" y="-8" width="60" height="16" rx="8" fill="${b}"/><rect x="-28" y="-2" width="56" height="4" rx="2" fill="#fff" opacity=".35"/></g>
+<ellipse cx="0" cy="0" rx="13" ry="8" fill="${j}" transform="rotate(-62)"/>
+<circle cx="-9" cy="9" r="3" fill="${j}"/><circle cx="9" cy="-9" r="3" fill="${j}"/>
+<circle cx="2" cy="3" r="7.5" fill="${h}"/><rect x="-3" y="6" width="11" height="3.5" rx="1.75" fill="#7ef0ff" transform="rotate(20 2 3)"/></svg>`;}
+const YETI_SVG=`<svg viewBox="-60 -125 120 140">
+<ellipse cx="0" cy="8" rx="44" ry="9" fill="rgba(30,60,100,.18)"/>
+<g class="legL"><ellipse cx="-20" cy="-4" rx="15" ry="13" fill="#eef5ff" stroke="#9fb9d8" stroke-width="2"/><path d="M-30 2 q4 4 8 0 q4 4 8 0 q4 4 8 0" fill="none" stroke="#7d9cc2" stroke-width="2"/></g>
+<g class="legR"><ellipse cx="20" cy="-4" rx="15" ry="13" fill="#eef5ff" stroke="#9fb9d8" stroke-width="2"/><path d="M10 2 q4 4 8 0 q4 4 8 0 q4 4 8 0" fill="none" stroke="#7d9cc2" stroke-width="2"/></g>
+<g class="bod">
+<path d="M-38 -55 q-14 -10 -10 -26 q-2 -14 12 -18 q2 -16 18 -16 q6 -12 18 -6 q12 -6 18 6 q16 0 18 16 q14 4 12 18 q4 16 -10 26 q8 12 2 26 q-2 16 -18 20 q-10 10 -22 4 q-12 6 -22 -4 q-16 -4 -18 -20 q-6 -14 2 -26 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/>
+<g class="armL"><path d="M-40 -60 q-26 -16 -22 -42 q8 -6 14 2 q-2 18 16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/><path d="M-60 -104 l-4 -8 M-54 -107 l-1 -9 M-48 -104 l2 -8" stroke="#5b7aa5" stroke-width="3" stroke-linecap="round"/></g>
+<g class="armR"><path d="M40 -60 q26 -16 22 -42 q-8 -6 -14 2 q2 18 -16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/><path d="M60 -104 l4 -8 M54 -107 l1 -9 M48 -104 l-2 -8" stroke="#5b7aa5" stroke-width="3" stroke-linecap="round"/></g>
+<ellipse cx="0" cy="-30" rx="22" ry="18" fill="#ffffff" opacity=".8"/>
+<path d="M-26 -88 q26 -16 52 0 q6 18 -4 30 q-22 12 -44 0 q-10 -12 -4 -30 Z" fill="#8fb8e8"/>
+<circle cx="-11" cy="-80" r="8" fill="#fff"/><circle cx="11" cy="-80" r="8" fill="#fff"/>
+<circle cx="-9" cy="-79" r="4" fill="#132542"/><circle cx="13" cy="-79" r="4" fill="#132542"/>
+<path d="M-20 -92 l12 5 M20 -92 l-12 5" stroke="#3d5f8f" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M-14 -66 q14 14 28 0 q-2 -8 -14 -8 q-12 0 -14 8 Z" fill="#7a2337"/>
+<path d="M-6 -66 q6 6 12 0 q-2 4 -6 5 q-4 -1 -6 -5 Z" fill="#ff7b9c"/>
+<path d="M-10 -71 l3 6 l3 -6 Z M4 -71 l3 6 l3 -6 Z" fill="#fff"/>
+<path d="M-16 -108 l-6 -12 l10 6 Z M16 -108 l6 -12 l-10 6 Z" fill="#cfe6ff" stroke="#9fb9d8" stroke-width="1.5"/>
+</g>
+<g class="stars"><g><text x="-34" y="-104" font-size="18">⭐</text><text x="18" y="-110" font-size="16">💫</text><text x="-8" y="-122" font-size="14">⭐</text></g></g>
+</svg>`;
+
+// ================== SAHNE ==================
+const actors=document.getElementById('actors'), fx=document.getElementById('fx');
+let W=innerWidth,H=innerHeight,DPR=1;
+const tv=document.getElementById('tracks'),tctx=tv.getContext('2d');
+const cv=document.getElementById('snow'),ctx=cv.getContext('2d');
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of [cv,tv]){c.width=W*DPR;c.height=H*DPR;}ctx.setTransform(DPR,0,0,DPR,0,0);tctx.setTransform(DPR,0,0,DPR,0,0);}
+resize();addEventListener('resize',resize);
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const SC=()=>Math.max(.65,Math.min(1.25,W/1200));
+
+// kar zemini: herkes sadece karlı alanda dolaşsın
+const heroEl=document.getElementById('hero');
+function minY(){const r=heroEl.getBoundingClientRect();return Math.max(H*.12,r.top+r.height*.72);}
+const maxY=()=>H-40;
+
+// konuşma balonu
+function bubble(a,text,isYeti){
+  if(a.bub)a.bub.remove();
+  const b=document.createElement('div');b.className='bubble'+(isYeti?' yeti-b':'');b.textContent=text;fx.appendChild(b);
+  a.bub=b;a.bubT=performance.now()+2300;requestAnimationFrame(()=>b.classList.add('on'));
 }
-function boarderSVG(board, jacket, helmet){
-  return `<svg viewBox="-32 -32 64 64">
-    <g transform="rotate(-72)">
-      <rect x="-30" y="-8" width="60" height="16" rx="8" fill="${board}"/>
-      <rect x="-28" y="-2" width="56" height="4" rx="2" fill="#fff" opacity=".35"/>
-    </g>
-    <ellipse cx="0" cy="0" rx="13" ry="8" fill="${jacket}" transform="rotate(-62)"/>
-    <circle cx="-9" cy="9" r="3" fill="${jacket}"/><circle cx="9" cy="-9" r="3" fill="${jacket}"/>
-    <circle cx="2" cy="3" r="7.5" fill="${helmet}"/>
-    <rect x="-3" y="6" width="11" height="3.5" rx="1.75" fill="#7ef0ff" opacity=".95" transform="rotate(20 2 3)"/>
-  </svg>`;
+const L={
+  flee:["Kaçııın!","Annemmm!","Yeti geliyooor!","Ben sadece kayak yapmaya geldim!","Fren neredeydi?!","Arkama bakmıyorum!","Bu pistte hız sınırı var mı?!","Sigortam var mıydı?","Hayır hayır hayır!"],
+  yeti:["Sadece sarılmak istiyorum!","Gel buraya minik!","Ben vejetaryenim, yemin ederim!","Kask güzelmiş, alabilir miyim?","Koşmak yasak!","HRRRAAAA!","Kaçma, fotoğraf çekilelim!","Bir dakika konuşalım!"],
+  caught:["Yakaladım! 🤗","Sarıldım, kaçma!","Bir tane daha!","Hıh! Kolaydı.","Şimdi arkadaş mıyız?"],
+  back:["İyiyim! İyiyim!","Hiçbir şey olmadı!","Bir daha asla!","Kayağım nerede?!","Bu sayılmaz!"],
+  dizzy:["Ayyy kafam!","Kim attı onu?!","Bu kartopu kişisel miydi?","Yıldızları görüyorum…","Hile bu!"],
+  miss:["Iskaladın! 😝","Hahaha, yaklaşamadın bile!","Bir daha dene!"]
+};
+
+// kayakçılar
+const COLS=[['ski','#e53e3e','#2d3748','#fff'],['board','#ff8a00','#3182ce','#1a202c'],['ski','#38a169','#1a202c','#f6e05e'],['board','#805ad5','#e53e3e','#fff'],['ski','#d69e2e','#2c5282','#e53e3e'],['board','#00b5d8','#d53f8c','#2d3748']];
+const riders=COLS.map((c,i)=>{const el=document.createElement('div');el.className='actor rider';el.innerHTML=c[0]==='ski'?skierSVG(c[1],c[2],c[3]):boarderSVG(c[1],c[2],c[3]);actors.appendChild(el);
+  return {t:c[0],el,x:W*(.1+i*.16),y:H*(.8+(i%3)*.05),vx:rnd(-1,1),vy:rnd(.5,1.5),w:rnd(0,6.28),state:'run',safe:0,trail:[[]],talk:0,ang:0};});
+// yeti
+const yel=document.createElement('div');yel.className='actor yeti';yel.innerHTML=YETI_SVG;actors.appendChild(yel);
+const yeti={el:yel,x:W*.5,y:H*.97,vx:0,vy:0,dizzy:0,sprint:0,talk:performance.now()+4000,prints:[],step:0,face:1};
+const score={y:0,k:0,h:0};
+const sy=document.getElementById('sy'),sk=document.getElementById('sk'),sh=document.getElementById('sh');
+function upd(){sy.textContent=score.y;sk.textContent=score.k;sh.textContent=score.h;}
+
+const flakes=Array.from({length:170},()=>({x:Math.random()*W,y:Math.random()*H,r:rnd(.8,3.2),s:rnd(.4,1.3),w:rnd(0,6.28)}));
+const spray=[];
+const layers=[...document.querySelectorAll('.layer')];
+const balls=[];
+const TRAIL=5000;
+let lastSY=scrollY;
+
+function respawn(r){
+  const left=yeti.x>W/2;r.x=left?rnd(W*.08,W*.35):rnd(W*.65,W*.92);r.y=minY()+rnd(10,60);
+  r.vx=0;r.vy=1;r.state='run';r.safe=performance.now()+1800;r.trail.push([]);r.el.classList.remove('caught');
+  if(Math.random()<.8)bubble(r,pick(L.back));
 }
+function roar(){yeti.el.classList.remove('roar');void yeti.el.offsetWidth;yeti.el.classList.add('roar');}
 
-// Karışık grup: her biri kendi rastgele rotasında
-const defs = [
-  {t:'board', c:['#ff8a00','#3182ce','#1a202c'], base:.07, y0:.80, k:.10, A1:.05, f1:2.3, p1:0.4, A2:.025, f2:5.1, p2:2.0, D:.06},
-  {t:'ski',   c:['#e53e3e','#2d3748','#fff'],    base:.21, y0:.74, k:.02, A1:.04, f1:3.1, p1:1.9, A2:.03,  f2:6.7, p2:0.3, D:-.04},
-  {t:'ski',   c:['#38a169','#1a202c','#f6e05e'], base:.34, y0:.83, k:.13, A1:.06, f1:1.7, p1:3.0, A2:.02,  f2:4.3, p2:1.1, D:.08},
-  {t:'board', c:['#805ad5','#e53e3e','#fff'],    base:.63, y0:.76, k:.05, A1:.05, f1:2.8, p1:5.0, A2:.03,  f2:7.3, p2:4.2, D:-.09},
-  {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], base:.78, y0:.84, k:.12, A1:.045,f1:3.6, p1:2.6, A2:.02,  f2:5.9, p2:3.3, D:.03},
-  {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], base:.92, y0:.73, k:.07, A1:.04, f1:2.1, p1:0.9, A2:.035, f2:6.1, p2:5.5, D:-.07},
-];
-const layer = document.getElementById('riders');
-const riders = defs.map(d=>{
-  const el = document.createElement('div');
-  el.className='rider';
-  el.innerHTML = d.t==='ski' ? skierSVG(d.c[0],d.c[1],d.c[2]) : boarderSVG(d.c[0],d.c[1],d.c[2]);
-  layer.appendChild(el);
-  return {...d, el, x:0, y:0};
-});
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(2,(now-last)/16.67);last=now;
+  const s=SC(), sY=scrollY, top=minY(), bot=maxY();
+  layers.forEach(l=>l.style.transform=`translateY(${sY*parseFloat(l.dataset.sp)}px)`);
+  const dS=sY-lastSY; lastSY=sY;
+  if(dS){for(const r of riders)for(const t of r.trail)for(const q of t)q[1]-=dS; for(const p of yeti.prints)p.y-=dS;}
 
-// ---------- Rota ----------
-// Dağın eteklerinden başlar; izler sayfaya (kara) yapışık kalır.
-let MAXS=1;
-const TAU=Math.PI*2;
-function pos(r,p){
-  const a1=p*r.f1*TAU+r.p1, a2=p*r.f2*TAU+r.p2;
-  const x=W*(r.base + r.A1*(Math.sin(a1)-Math.sin(r.p1)) + r.A2*(Math.sin(a2)-Math.sin(r.p2)) + r.D*p);
-  const y=H*(r.y0 + r.k*p);                // ekrandaki yeri
-  const dx=W*(r.A1*Math.cos(a1)*r.f1*TAU + r.A2*Math.cos(a2)*r.f2*TAU + r.D);
-  const dy=H*r.k+MAXS;                     // sayfa üzerindeki ilerleme
-  return {x,y,dx,dy};
-}
+  // ---- yeti: en yakın kayakçıyı kovalar ----
+  let target=null,best=1e9;
+  for(const r of riders){if(r.state!=='run')continue;const d=Math.hypot(r.x-yeti.x,r.y-yeti.y);if(d<best){best=d;target=r;}}
+  if(yeti.dizzy>now){yeti.vx*=.9;yeti.vy*=.9;}
+  else if(target){
+    if(yeti.sprint<now && Math.random()<.004*dt){yeti.sprint=now+1400;bubble(yeti,"SPRİNT ZAMANI! 💨",true);yeti.talk=now+2500;}
+    const spd=(yeti.sprint>now?3.9:2.5)*s;
+    const dx=target.x+target.vx*18-yeti.x, dy=target.y+target.vy*18-yeti.y, d=Math.hypot(dx,dy)||1;
+    yeti.vx+=(dx/d*spd-yeti.vx)*.06*dt; yeti.vy+=(dy/d*spd-yeti.vy)*.06*dt;
+  }
+  yeti.x+=yeti.vx*dt; yeti.y+=yeti.vy*dt;
+  yeti.x=Math.max(50,Math.min(W-50,yeti.x)); yeti.y=Math.max(top+30,Math.min(bot+20,yeti.y));
+  if(Math.abs(yeti.vx)>.3)yeti.face=yeti.vx>0?1:-1;
+  yeti.el.style.transform=`translate(${yeti.x}px,${yeti.y}px) scale(${yeti.face*s},${s})`;
+  yeti.el.classList.toggle('dizzy',yeti.dizzy>now);
+  yeti.step+=Math.hypot(yeti.vx,yeti.vy)*dt;
+  if(yeti.step>34){yeti.step=0;yeti.prints.push({x:yeti.x+(yeti.prints.length%2?14:-14)*s,y:yeti.y,t:now});if(yeti.prints.length>70)yeti.prints.shift();}
+  if(yeti.talk<now && yeti.dizzy<now){yeti.talk=now+rnd(3500,6500);bubble(yeti,pick(L.yeti),true);}
 
-// ---------- Kar ----------
-const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
-let W=0,H=0,DPR=1;
-const tv=document.getElementById('tracks'), tctx=tv.getContext('2d');
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of [cv,tv]){c.width=W*DPR;c.height=H*DPR;}ctx.setTransform(DPR,0,0,DPR,0,0);tctx.setTransform(DPR,0,0,DPR,0,0);}
-resize(); addEventListener('resize',resize);
-const flakes = Array.from({length:160},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+0.8,s:Math.random()*0.8+0.4,w:Math.random()*Math.PI*2}));
-const spray = [];
+  // ---- kayakçılar: kaçar ----
+  for(const r of riders){
+    if(r.state==='caught'){ if(now>r.back)respawn(r); continue; }
+    const dx=r.x-yeti.x, dy=r.y-yeti.y, d=Math.hypot(dx,dy)||1;
+    let ax=0, ay=.008;
+    r.w+=rnd(-.3,.3)*dt; ax+=Math.cos(r.w)*.06; ay+=Math.sin(r.w)*.05;
+    const R=330*s;
+    if(d<R){const k=(1-d/R)*.55; ax+=dx/d*k; ay+=dy/d*k;
+      if(r.talk<now && Math.random()<.02){r.talk=now+rnd(2500,5000);bubble(r,pick(L.flee));}}
+    for(const o of riders){if(o===r||o.state!=='run')continue;const ox=r.x-o.x,oy=r.y-o.y,od=Math.hypot(ox,oy)||1;if(od<70*s){ax+=ox/od*.12;ay+=oy/od*.12;}}
+    const m=70*s;
+    if(r.x<m)ax+=.25; if(r.x>W-m)ax-=.25; if(r.y<top+m*.6)ay+=.3; if(r.y>bot-m*.5)ay-=.3;
+    r.vx+=ax*dt; r.vy+=ay*dt;
+    const sp=Math.hypot(r.vx,r.vy), mx=(d<R?4.1:2.4)*s;
+    if(sp>mx){r.vx*=mx/sp;r.vy*=mx/sp;}
+    r.x+=r.vx*dt; r.y+=r.vy*dt;
+    r.x=Math.max(20,Math.min(W-20,r.x)); r.y=Math.max(top,Math.min(bot,r.y));
+    const ta=-Math.atan2(r.vx,r.vy)*180/Math.PI; const da=((ta-r.ang+540)%360)-180; r.ang+=da*.2;
+    r.el.style.transform=`translate(${r.x}px,${r.y}px) rotate(${r.ang}deg) scale(${s})`;
+    const tr=r.trail[r.trail.length-1], lp=tr[tr.length-1];
+    if(!lp||Math.hypot(lp[0]-r.x,lp[1]-r.y)>5)tr.push([r.x,r.y,now]);
+    for(const t of r.trail)while(t.length&&now-t[0][2]>TRAIL)t.shift();
+    while(r.trail.length>1&&!r.trail[0].length)r.trail.shift();
+    if(sp>2.6*s && Math.random()<.5) spray.push({x:r.x-r.vx*6,y:r.y-r.vy*6,vx:rnd(-.8,.8),vy:rnd(-1,-.2),life:1,r:rnd(1.5,4)});
+    if(d<46*s && r.safe<now && yeti.dizzy<now){
+      r.state='caught';r.back=now+1300;r.el.classList.add('caught');score.y++;upd();
+      bubble(yeti,pick(L.caught),true);yeti.talk=now+2600;roar();
+      for(let k=0;k<26;k++)spray.push({x:r.x,y:r.y,vx:rnd(-3,3),vy:rnd(-3.5,1),life:1,r:rnd(2,5)});
+    }
+  }
 
-// ---------- Kaydırma ----------
-let target=0, prog=0, lastProg=0, t=0;
-function readScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;}
-addEventListener('scroll',readScroll,{passive:true}); readScroll(); prog=target;
-
-function frame(){
-  t+=1/60;
-  prog += (target-prog)*0.12;
-  const speed = Math.abs(prog-lastProg); lastProg=prog;
-
-  // izler
-  MAXS=Math.max(1,document.documentElement.scrollHeight-innerHeight);
-  const scrollNow=prog*MAXS;
-  tctx.clearRect(0,0,W,H);
-  if(prog>0.003){
-    tctx.lineCap='round'; tctx.lineJoin='round';
-    for(const r of riders){
-      const offs = r.t==='ski' ? [-6,6] : [0];
-      const wide = r.t==='ski' ? 2.6 : 8;
-      for(const o of offs){
-        for(const pass of [0,1]){
+  // ---- izler (karın üstünde, sayfayla kayar) ----
+  tctx.clearRect(0,0,W,H); tctx.lineCap='round'; tctx.lineJoin='round';
+  tctx.fillStyle='#8fa9c9';
+  for(const p of yeti.prints){const a=Math.max(0,1-(now-p.t)/7000);if(!a)continue;const py=p.y;if(py<-20||py>H+20)continue;
+    tctx.globalAlpha=a*.55;tctx.beginPath();tctx.ellipse(p.x,py,7*s,9*s,0,0,6.28);tctx.fill();
+    for(let k=-1;k<=1;k++){tctx.beginPath();tctx.arc(p.x+k*5*s,py-11*s,2.4*s,0,6.28);tctx.fill();}}
+  tctx.globalAlpha=1;
+  for(const r of riders){
+    const offs=r.t==='ski'?[-5*s,5*s]:[0], wide=(r.t==='ski'?2.4:7.5)*s;
+    for(const tr of r.trail){ if(tr.length<2)continue;
+      for(const o of offs) for(const pass of [0,1]){
+        tctx.strokeStyle=pass?'#ffffff':'rgb(90,130,180)';tctx.lineWidth=pass?wide*.55:wide;
+        const sh=pass?-.6:1.2, CH=8;
+        for(let c=0;c<tr.length-1;c+=CH){
+          const age=(now-tr[c][2])/TRAIL; tctx.globalAlpha=Math.max(0,1-age)*(pass?.9:.36);
           tctx.beginPath();
-          const steps=Math.max(2,Math.ceil(prog/0.0025));
-          for(let i=0;i<=steps;i++){
-            const p=prog*i/steps, q=pos(r,p);
-            const len=Math.hypot(q.dx,q.dy)||1, nx=q.dy/len, ny=-q.dx/len;
-            const sh = pass===0 ? 1.2 : -0.6;
-            const px=q.x+nx*o+sh, py=q.y+p*MAXS-scrollNow+ny*o+sh;
-            i?tctx.lineTo(px,py):tctx.moveTo(px,py);
-          }
-          tctx.strokeStyle = pass===0 ? 'rgba(90,130,180,.38)' : 'rgba(255,255,255,.9)';
-          tctx.lineWidth = pass===0 ? wide : wide*0.55;
+          for(let i=c;i<=Math.min(tr.length-1,c+CH);i++){const a=tr[Math.max(0,i-1)],b=tr[Math.min(tr.length-1,i+1)];const ddx=b[0]-a[0],ddy=b[1]-a[1],l=Math.hypot(ddx,ddy)||1;
+            const px=tr[i][0]+(ddy/l)*o+sh, py=tr[i][1]-(ddx/l)*o+sh; i>c?tctx.lineTo(px,py):tctx.moveTo(px,py);}
           tctx.stroke();
         }
-      }
-    }
+      }}
+    tctx.globalAlpha=1;
   }
 
-  // kayakçılar
-  for(const r of riders){
-    const q=pos(r,prog), x=q.x, y=q.y;
-    const ang = prog<0.002 ? 0 : -Math.atan2(q.dx, q.dy)*180/Math.PI;
-    const bob = Math.sin(t*2+r.base*9)*1.5;
-    r.el.style.transform = `translate(${x}px,${y+bob}px) rotate(${ang}deg)`;
-    if(speed>0.0006 && Math.random()<0.9){
-      for(let k=0;k<2;k++) spray.push({x:x+(Math.random()-.5)*20,y:y+14+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2-0.3,life:1,r:Math.random()*3+1.5});
-    }
-  }
+  // ---- balonlar ----
+  for(const a of [yeti,...riders]){ if(!a.bub)continue;
+    const off=a===yeti?150*s:40*s, hw=a.bub.offsetWidth/2+8, bx=Math.max(hw,Math.min(W-hw,a.x)), by=Math.max(a.bub.offsetHeight+10,a.y-off); a.bub.style.transform=`translate(${bx}px,${by}px) translate(-50%,-100%)`;
+    if(now>a.bubT){a.bub.classList.remove('on');const b=a.bub;a.bub=null;setTimeout(()=>b.remove(),250);} }
 
-  // kar
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#fff'; ctx.strokeStyle='#7fa6cf'; ctx.lineWidth=0.8;
-  for(const f of flakes){
-    f.w+=0.01; f.y+=f.s; f.x+=Math.sin(f.w)*0.4+0.15;
-    if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
-    if(f.x>W+5)f.x=-5;
-    ctx.globalAlpha=0.9; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=0.35; ctx.stroke();
-  }
-  for(let i=spray.length-1;i>=0;i--){
-    const p=spray[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.life-=0.03;
-    if(p.life<=0){spray.splice(i,1);continue;}
-    ctx.globalAlpha=p.life*0.85; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=p.life*0.3; ctx.stroke();
-  }
-  if(spray.length>600) spray.splice(0,spray.length-600);
+  // ---- kar ----
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.strokeStyle='#7fa6cf';ctx.lineWidth=.8;
+  for(const f of flakes){f.w+=.01*dt;f.y+=f.s*dt;f.x+=(Math.sin(f.w)*.4+.15)*dt;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}if(f.x>W+5)f.x=-5;
+    ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill();ctx.globalAlpha=.3;ctx.stroke();}
+  for(let i=spray.length-1;i>=0;i--){const p=spray[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.05*dt;p.life-=.03*dt;if(p.life<=0){spray.splice(i,1);continue;}
+    ctx.globalAlpha=p.life*.85;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill();ctx.globalAlpha=p.life*.3;ctx.stroke();}
+  if(spray.length>700)spray.splice(0,spray.length-700);
   ctx.globalAlpha=1;
+
+  // ---- kartopları ----
+  for(let i=balls.length-1;i>=0;i--){const b=balls[i];const k=Math.min(1,(now-b.t0)/340);
+    const x=b.sx+(b.tx-b.sx)*k, y=b.sy+(b.ty-b.sy)*k-Math.sin(k*Math.PI)*120;
+    b.el.style.transform=`translate(${x}px,${y}px) scale(${1.4-k*.5})`;
+    if(k>=1){b.el.remove();balls.splice(i,1);hit(b.tx,b.ty);} }
+
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
 
-// ---------- Fotoğraflar ----------
-const io = new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){
-    const cards=e.target.querySelectorAll('.card');
-    cards.forEach((c,i)=>setTimeout(()=>c.classList.add('show'),i*250));
-  }
-}),{threshold:.35});
+// ================== KARTOPU ==================
+addEventListener('click',e=>{
+  if(e.target.closest('.card'))return;
+  const el=document.createElement('div');el.className='ball';fx.appendChild(el);
+  balls.push({el,sx:W/2,sy:H+20,tx:e.clientX,ty:e.clientY,t0:performance.now()});
+});
+function hit(x,y){
+  const p=document.createElement('div');p.className='poof';p.textContent='💥';p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);setTimeout(()=>p.remove(),600);
+  for(let k=0;k<14;k++)spray.push({x,y,vx:rnd(-2.5,2.5),vy:rnd(-3,0),life:1,r:rnd(1.5,4)});
+  const s=SC(), d=Math.hypot(x-yeti.x,y-(yeti.y-60*s)), now=performance.now();
+  if(d<95*s){
+    yeti.dizzy=now+2600; yeti.talk=now+3000; score.h++; score.k++; upd();
+    bubble(yeti,pick(L.dizzy),true); document.querySelectorAll('section,#actors').forEach(el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');});
+  } else if(Math.random()<.35){ bubble(yeti,pick(L.miss),true); yeti.talk=now+2600; }
+}
+
+// ================== FOTOĞRAFLAR ==================
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'),i*250));}),{threshold:.3});
 document.querySelectorAll('section .row').forEach(r=>io.observe(r));
+
+requestAnimationFrame(frame);
+setTimeout(()=>{bubble(yeti,"Selam! Kayakçılarla oyun oynuyoruz 😈",true);},900);
 </script>
 </body>
 </html>
