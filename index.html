@@ -98,15 +98,16 @@ function boarderSVG(board, jacket, helmet){
   </svg>`;
 }
 
+// 2 grup: solda kayakçılar, sağda snowboardcular
 const defs = [
-  {t:'ski',   c:['#e53e3e','#2d3748','#fff'],    lane:.11, dy:0},
-  {t:'board', c:['#ff8a00','#3182ce','#1a202c'], lane:.266, dy:28},
-  {t:'ski',   c:['#38a169','#1a202c','#f6e05e'], lane:.422, dy:-14},
-  {t:'board', c:['#805ad5','#e53e3e','#fff'],    lane:.578, dy:20},
-  {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], lane:.734, dy:-8},
-  {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], lane:.89, dy:24},
+  {t:'ski',   c:['#e53e3e','#2d3748','#fff'],    lane:.08, dy:0,  ph:0},
+  {t:'ski',   c:['#38a169','#1a202c','#f6e05e'], lane:.19, dy:22, ph:0},
+  {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], lane:.30, dy:6,  ph:0},
+  {t:'board', c:['#ff8a00','#3182ce','#1a202c'], lane:.70, dy:6,  ph:Math.PI},
+  {t:'board', c:['#805ad5','#e53e3e','#fff'],    lane:.81, dy:22, ph:Math.PI},
+  {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], lane:.92, dy:0,  ph:Math.PI},
 ];
-const AMP=.05, FREQ=2.5;
+const AMP=.045, FREQ=6;
 const layer = document.getElementById('riders');
 const riders = defs.map(d=>{
   const el = document.createElement('div');
@@ -117,10 +118,14 @@ const riders = defs.map(d=>{
 });
 
 // ---------- Rota ----------
+// Dağın eteklerinden başlar; izler sayfaya (kara) yapışık kalır.
+let MAXS=1;
 function pos(r,p){
-  const top=H*0.13, span=H*0.72, a=p*FREQ*Math.PI*2;
-  const x=W*(r.lane+AMP*Math.sin(a)), y=top+p*span+r.dy*p;
-  const dx=W*AMP*Math.cos(a)*FREQ*Math.PI*2, dy=span+r.dy;
+  const y0=H*0.78+r.dy, drift=H*0.07, a=p*FREQ*Math.PI*2+r.ph;
+  const x=W*(r.lane+AMP*(Math.sin(a)-Math.sin(r.ph)));
+  const y=y0+drift*p;                      // ekrandaki yeri
+  const dx=W*AMP*Math.cos(a)*FREQ*Math.PI*2;
+  const dy=drift+MAXS;                     // sayfa üzerindeki ilerleme
   return {x,y,dx,dy};
 }
 
@@ -144,6 +149,8 @@ function frame(){
   const speed = Math.abs(prog-lastProg); lastProg=prog;
 
   // izler
+  MAXS=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const scrollNow=prog*MAXS;
   tctx.clearRect(0,0,W,H);
   if(prog>0.003){
     tctx.lineCap='round'; tctx.lineJoin='round';
@@ -158,7 +165,7 @@ function frame(){
             const p=prog*i/steps, q=pos(r,p);
             const len=Math.hypot(q.dx,q.dy)||1, nx=q.dy/len, ny=-q.dx/len;
             const sh = pass===0 ? 1.2 : -0.6;
-            const px=q.x+nx*o+sh, py=q.y+ny*o+sh;
+            const px=q.x+nx*o+sh, py=q.y+p*MAXS-scrollNow+ny*o+sh;
             i?tctx.lineTo(px,py):tctx.moveTo(px,py);
           }
           tctx.strokeStyle = pass===0 ? 'rgba(90,130,180,.38)' : 'rgba(255,255,255,.9)';
