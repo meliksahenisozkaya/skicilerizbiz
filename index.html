@@ -34,9 +34,6 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#173
 .ball{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dbe9f7 60%,#a9c3e0);box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .poof{position:absolute;left:0;top:0;font-size:28px;transform:translate(-50%,-50%);animation:poof .6s ease-out forwards}
 @keyframes poof{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
-#score{position:fixed;top:14px;right:14px;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:2px solid #17325c;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;box-shadow:0 8px 20px rgba(10,30,70,.2)}
-#score b{color:#d64545}
-#score i{font-style:normal;color:#2b6cb0}
 .shake{animation:shake .45s}
 @keyframes shake{20%{transform:translate(6px,-3px)}40%{transform:translate(-6px,3px)}60%{transform:translate(4px,2px)}80%{transform:translate(-3px,-2px)}}
 
@@ -70,7 +67,7 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .head{position:absolute;top:26px;left:0;right:0;text-align:center;z-index:3}
 .head small{display:block;font-weight:800;letter-spacing:.25em;text-transform:uppercase;font-size:.78rem;opacity:.6}
 .head h2{font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:900;margin-top:4px}
-@media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}.head{position:relative;top:0;margin-bottom:30px}section{flex-direction:column}#score{font-size:12px;padding:6px 10px}}
+@media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}.head{position:relative;top:0;margin-bottom:30px}section{flex-direction:column}}
 .defter{flex-direction:column;justify-content:flex-start;padding-top:110px;cursor:default}
 .dform{position:relative;z-index:3;width:min(560px,100%);background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(10,30,70,.25);border:2px solid #17325c}
 .dform input,.dform textarea{width:100%;font:inherit;font-size:16px;color:#17325c;border:2px solid #cfe0f5;border-radius:12px;padding:10px 12px;background:#f7fbff;outline:none}
@@ -106,7 +103,6 @@ footer p{margin-top:8px;opacity:.7}
 <div id="actors"></div>
 <canvas id="snow"></canvas>
 <div id="fx"></div>
-<div id="score">🦍 Yeti <b id="sy">0</b> – <b id="sk">0</b> Kayakçılar · ❄️ İsabet <i id="sh">0</i></div>
 
 <section class="hero" id="hero">
   <div class="stars-bg"></div>
@@ -147,6 +143,8 @@ footer p{margin-top:8px;opacity:.7}
     <div class="card" style="--r:10deg;--oy:-30px;--ox:20px"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><span class="role">🏂 Snowboard</span><p>Ekibin sıcak çikolata sorumlusu. Pistte değil, kulübede bulunur.</p><div class="stat">İçilen sıcak çikolata: ∞</div></div>
   </div>
 </section>
+
+<div id="quiz-root"></div>
 
 <section class="defter" id="defter">
   <div class="head"><small>Pist Defteri</small><h2>Yetiye bir not bırak 📝</h2></div>
@@ -229,9 +227,6 @@ const riders=COLS.map((c,i)=>{const el=document.createElement('div');el.classNam
 // yeti
 const yel=document.createElement('div');yel.className='actor yeti';yel.innerHTML=YETI_SVG;actors.appendChild(yel);
 const yeti={el:yel,x:W*.5,y:H*.97,vx:0,vy:0,dizzy:0,sprint:0,prints:[],step:0,face:1};
-const score={y:0,k:0,h:0};
-const sy=document.getElementById('sy'),sk=document.getElementById('sk'),sh=document.getElementById('sh');
-function upd(){sy.textContent=score.y;sk.textContent=score.k;sh.textContent=score.h;}
 
 const flakes=Array.from({length:170},()=>({x:Math.random()*W,y:Math.random()*H,r:rnd(.8,3.2),s:rnd(.4,1.3),w:rnd(0,6.28)}));
 const spray=[];
@@ -298,7 +293,7 @@ function frame(now){
     if(r.trail.length>1)r.trail=r.trail.filter((t,i)=>t.length||i===r.trail.length-1);
     if(sp>2.6*s && Math.random()<.5) spray.push({x:r.x-r.vx*6,y:r.y-r.vy*6,vx:rnd(-.8,.8),vy:rnd(-1,-.2),life:1,r:rnd(1.5,4)});
     if(d<46*s && r.safe<now && yeti.dizzy<now){
-      r.state='caught';r.back=now+1300;r.el.classList.add('caught');score.y++;upd();
+      r.state='caught';r.back=now+1300;r.el.classList.add('caught');
       roar();
       for(let k=0;k<26;k++)spray.push({x:r.x,y:r.y,vx:rnd(-3,3),vy:rnd(-3.5,1),life:1,r:rnd(2,5)});
     }
@@ -350,7 +345,7 @@ function frame(now){
 // iPhone dahil her cihazda çalışsın: kısa dokunuş/tık = atış, kaydırma = atış yok
 let down=null;
 function throwAt(x,y){const el=document.createElement('div');el.className='ball';fx.appendChild(el);balls.push({el,sx:W/2,sy:H+20,tx:x,ty:y,t0:performance.now()});}
-addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note,.qbox')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
 addEventListener('pointerup',e=>{
   if(!down)return; const d=down; down=null;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12 && performance.now()-d.t<600) throwAt(e.clientX,e.clientY);
@@ -361,7 +356,7 @@ function hit(x,y){
   for(let k=0;k<14;k++)spray.push({x,y,vx:rnd(-2.5,2.5),vy:rnd(-3,0),life:1,r:rnd(1.5,4)});
   const s=SC(), d=Math.hypot(x-yeti.x,y-(yeti.y-60*s)), now=performance.now();
   if(d<95*s){
-    yeti.dizzy=now+2600; score.h++; score.k++; upd();
+    yeti.dizzy=now+2600;
     document.querySelectorAll('section,#actors').forEach(el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');});
   }
 }
@@ -415,5 +410,6 @@ loadNotes();
 
 requestAnimationFrame(frame);
 </script>
+<script src="/quiz.js"></script>
 </body>
 </html>
