@@ -16,7 +16,8 @@ const css=`
 .qopt:hover{transform:translateY(-2px);border-color:#2b6cb0;background:#fff}
 .qopt b{display:block;font-size:1.05rem}
 .qopt span{display:block;font-size:.85rem;opacity:.7;margin-top:3px}
-.qopt em{font-style:normal;font-size:1.6rem;float:right;margin-left:8px}
+.qopt em{float:right;width:46px;height:46px;margin-left:10px;border-radius:12px;background:#eef5fd;display:grid;place-items:center}
+.qopt em svg{width:34px;height:34px;display:block}
 .qrange{display:flex;align-items:center;gap:16px;margin:10px 0 18px}
 .qrange input{flex:1;accent-color:#2b6cb0;height:30px}
 .qrange output{font-size:1.8rem;font-weight:900;min-width:110px;text-align:right}
@@ -45,7 +46,7 @@ const css=`
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 root.innerHTML=`<section class="quiz" id="quiz">
-  <div class="head"><small>Ekipman Rehberi</small><h2>Sana hangi kayak / snowboard? 🎿</h2></div>
+  <div class="head"><small>Ekipman Rehberi</small><h2>Sana hangi kayak / snowboard?</h2></div>
   <div class="qbox" id="qbox"></div>
 </section>`;
 const box=document.getElementById('qbox');
@@ -53,23 +54,23 @@ const box=document.getElementById('qbox');
 const A={};
 const Q=[
  {k:'spor',t:'Ne kayıyorsun?',h:'Önce aracını seç, gerisini birlikte bulalım.',o:[
-   {v:'kayak',e:'⛷️',b:'Kayak',s:'İki ayrı kayak, batonlar'},
-   {v:'board',e:'🏂',b:'Snowboard',s:'Tek tahta, yan duruş'}]},
+   {v:'kayak',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34L30 10q3-3 6 0"/><path d="M12 40L36 16q3-3 6 0"/><path d="M14 8l14 30M24 6l14 28" stroke="#2b6cb0" stroke-width="2"/><circle cx="28" cy="38" r="2.2" stroke="#2b6cb0" stroke-width="2"/><circle cx="38" cy="34" r="2.2" stroke="#2b6cb0" stroke-width="2"/></svg>',b:'Kayak',s:'İki ayrı kayak, batonlar'},
+   {v:'board',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="18" width="38" height="12" rx="6" transform="rotate(-28 24 24)" fill="#cfe6ff"/><path d="M15 22l4 7M28 15l4 7" stroke="#2b6cb0" stroke-width="3"/></svg>',b:'Snowboard',s:'Tek tahta, yan duruş'}]},
  {k:'seviye',t:'Seviyen ne?',h:'Dürüst ol, yeti kimseye söylemez.',o:[
-   {v:1,e:'🐣',b:'Yeni başlıyorum',s:'İlk sezonlarım, yeşil/mavi pist'},
-   {v:2,e:'🙂',b:'Orta',s:'Kırmızı pistte rahatım'},
-   {v:3,e:'😎',b:'İleri',s:'Siyah pist, her kar türü'},
-   {v:4,e:'🦅',b:'Uzman',s:'Dik, dar, derin… fark etmez'}]},
+   {v:1,e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="24" r="9" fill="#2e9e5b" stroke="none"/><rect x="28" y="15" width="17" height="17" rx="2" fill="#2b6cb0" stroke="none"/></svg>',b:'Yeni başlıyorum',s:'İlk sezonlarım, yeşil/mavi pist'},
+   {v:2,e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="3" fill="#d64545" stroke="none"/></svg>',b:'Orta',s:'Kırmızı pistte rahatım'},
+   {v:3,e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7L41 24L24 41L7 24Z" fill="#17325c" stroke="none"/></svg>',b:'İleri',s:'Siyah pist, her kar türü'},
+   {v:4,e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10L25 24L14 38L3 24Z" fill="#17325c" stroke="none"/><path d="M34 10L45 24L34 38L23 24Z" fill="#17325c" stroke="none"/></svg>',b:'Uzman',s:'Dik, dar, derin… fark etmez'}]},
  {k:'arazi',t:'En çok nerede kayıyorsun / kaymak istiyorsun?',h:'Kayağın ya da board\'un şeklini en çok bu belirler.',o:[
-   {v:'pist',e:'🛣️',b:'Hazır pist',s:'Düzgün sıkıştırılmış kar'},
-   {v:'her',e:'🗻',b:'Her yer biraz',s:'Pist + kenarlarda biraz derin kar'},
-   {v:'derin',e:'❄️',b:'Derin kar (powder)',s:'Pist dışı, yumuşak kalın kar'},
-   {v:'park',e:'🛹',b:'Park',s:'Atlama, rail, box, numaralar'},
-   {v:'tur',e:'🥾',b:'Dağa çıkıp inmek',s:'Teleferiksiz, tırmanıp kayma (touring)'}]},
+   {v:'pist',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 40L43 12V40Z" fill="#e8f4ff"/><path d="M14 40L43 19M23 40L43 26M32 40L43 33" stroke="#2b6cb0" stroke-width="2"/></svg>',b:'Hazır pist',s:'Düzgün sıkıştırılmış kar'},
+   {v:'her',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40L18 15L26 26L32 18L45 40Z" fill="#cfe6ff"/><path d="M13 23.5L18 15L22.5 21L19 23L16 21Z" fill="#fff"/><circle cx="34" cy="33" r="1.4" fill="#2b6cb0" stroke="none"/><circle cx="28" cy="35" r="1.4" fill="#2b6cb0" stroke="none"/><circle cx="38" cy="36" r="1.4" fill="#2b6cb0" stroke="none"/></svg>',b:'Her yer biraz',s:'Pist + kenarlarda biraz derin kar'},
+   {v:'derin',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40V33q7-9 14-2q7-9 14-1q7-8 14 0V40Z" fill="#fff"/><path d="M24 6v16M17 10l14 8M31 10l-14 8" stroke="#2b6cb0" stroke-width="2.2"/></svg>',b:'Derin kar (powder)',s:'Pist dışı, yumuşak kalın kar'},
+   {v:'park',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 41H18Q34 41 41 18V41" fill="#e8f4ff"/><path d="M3 41H45"/><path d="M5 16H27M9 16v11M23 16v11" stroke="#2b6cb0" stroke-width="3"/></svg>',b:'Park',s:'Atlama, rail, box, numaralar'},
+   {v:'tur',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 42L22 10L44 42" fill="#e8f4ff"/><path d="M14 38l8-5-6-5 8-6-4-6" stroke="#2b6cb0" stroke-width="2.2" stroke-dasharray="2 4"/><path d="M22 10V3l7 2.5L22 8" fill="#d64545" stroke-width="2"/></svg>',b:'Dağa çıkıp inmek',s:'Teleferiksiz, tırmanıp kayma (touring)'}]},
  {k:'tarz',t:'Kayış tarzın nasıl?',h:'Aynı arazide bile farklı model ister.',o:[
-   {v:'sakin',e:'🌤️',b:'Sakin ve keyifli',s:'Rahat dönüşler, manzara'},
-   {v:'hizli',e:'⚡',b:'Hızlı ve keskin',s:'Kenar üstünde sert dönüşler'},
-   {v:'oyun',e:'🤸',b:'Oyuncu',s:'Zıplama, kayma, numara'}]},
+   {v:'sakin',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4c14 6 14 14 0 20s-14 14 0 20" stroke="#2b6cb0" stroke-width="3"/></svg>',b:'Sakin ve keyifli',s:'Rahat dönüşler, manzara'},
+   {v:'hizli',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 4L18 12L30 20L18 28L30 36L20 44" stroke="#2b6cb0" stroke-width="3"/><path d="M38 10h6M36 22h8M38 34h6" stroke-width="2"/></svg>',b:'Hızlı ve keskin',s:'Kenar üstünde sert dönüşler'},
+   {v:'oyun',e:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#17325c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 18A16 16 0 1 0 40 28" stroke="#2b6cb0" stroke-width="3"/><path d="M33 17h6v-6" stroke="#2b6cb0" stroke-width="3"/><text x="24" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="#17325c" stroke="none" font-family="system-ui,sans-serif">360</text></svg>',b:'Oyuncu',s:'Zıplama, kayma, numara'}]},
  {k:'boy',t:'Boyun kaç?',h:'Uzunluğu boyuna göre hesaplayacağım.',range:{min:120,max:205,def:172,unit:'cm'}},
  {k:'ayak',t:'Ayak numaran kaç?',h:'Büyük ayaklar için geniş (wide) board gerekir, yoksa parmak ucu kara sürter.',range:{min:34,max:48,def:41,unit:'numara'},only:'board'},
 ];
