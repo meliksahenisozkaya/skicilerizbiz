@@ -118,8 +118,12 @@ async function api(req, env, url){
         const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
         return json({items:results});
       }
-      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT 40").all();
-      return json({items:results});
+      // sayfalı liste: ?sayfa=1&adet=10
+      const adet=Math.min(100,Math.max(1,parseInt(url.searchParams.get('adet'))||10));
+      const sayfa=Math.max(1,parseInt(url.searchParams.get('sayfa'))||1);
+      const tot=await env.DB.prepare("SELECT COUNT(*) AS n FROM yorumlar WHERE ok=1").first();
+      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT ? OFFSET ?").bind(adet,(sayfa-1)*adet).all();
+      return json({items:results,toplam:tot.n,sayfa,sayfaSayisi:Math.max(1,Math.ceil(tot.n/adet))});
     }
     if(req.method==='POST'){
       let body={}; try{body=await req.json();}catch{}
