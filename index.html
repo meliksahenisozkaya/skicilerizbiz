@@ -7,32 +7,35 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(180deg,#0b1d3a 0%,#163a6b 30%,#2b6cb0 60%,#a9d6ff 100%);min-height:100vh;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(180deg,#ffffff 0%,#e8f2fc 50%,#dbe9f7 100%);min-height:100vh;overflow-x:hidden}
+.hero{background:linear-gradient(180deg,#0b1d3a 0%,#163a6b 55%,#2b6cb0 100%)}
+#tracks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#riders{position:fixed;inset:0;pointer-events:none;z-index:6}
+#riders{position:fixed;inset:0;pointer-events:none;z-index:2}
 .rider{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;will-change:transform}
 .rider svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
 section{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px}
 .hero{flex-direction:column;text-align:center}
-.hero h1{font-size:clamp(2.8rem,10vw,6.5rem);font-weight:900;letter-spacing:-.02em;text-shadow:0 8px 40px rgba(0,0,0,.4);position:relative;z-index:2}
-.hero p{margin-top:14px;font-size:clamp(1rem,3.5vw,1.4rem);opacity:.9;position:relative;z-index:2}
-.hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-weight:600;opacity:.85;z-index:2;text-align:center;font-size:.95rem}
+.hero h1{font-size:clamp(2.8rem,10vw,6.5rem);font-weight:900;letter-spacing:-.02em;text-shadow:0 8px 40px rgba(0,0,0,.4);position:relative;z-index:3}
+.hero p{margin-top:14px;font-size:clamp(1rem,3.5vw,1.4rem);opacity:.9;position:relative;z-index:3}
+.hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-weight:600;opacity:.85;z-index:3;color:#17325c;text-align:center;font-size:.95rem}
 .hint span{display:block;font-size:1.6rem;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(8px)}}
 .mtn{position:absolute;left:0;bottom:0;width:100%;height:38vh;z-index:1}
 .row{display:flex;gap:clamp(24px,6vw,80px);flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
-.card{width:min(300px,78vw);background:#fff;color:#17325c;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.25,1.2)}
+.card{position:relative;z-index:3;width:min(300px,78vw);background:#fff;color:#17325c;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.25,1.2)}
 .card.show{opacity:1;transform:translateY(0) rotate(var(--r,0deg)) scale(1)}
 .card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#cfe6ff,#e9f3ff)}
 .card h3{margin-top:12px;font-size:1.25rem;font-weight:800}
 .card p{margin-top:2px;font-size:.95rem;opacity:.7}
-.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;opacity:.75;z-index:3}
+.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;opacity:.75;z-index:3;color:#17325c}
 footer{text-align:center;padding:60px 20px 120px;font-weight:700;color:#17325c;position:relative;z-index:3}
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
+<canvas id="tracks"></canvas>
 <div id="riders"></div>
+<canvas id="snow"></canvas>
 
 <section class="hero">
   <h1>Skıcıyız Biz</h1>
@@ -103,7 +106,7 @@ const defs = [
   {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], lane:.734, dy:-8},
   {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], lane:.89, dy:24},
 ];
-const AMP=.06, FREQ=3.5;
+const AMP=.05, FREQ=2.5;
 const layer = document.getElementById('riders');
 const riders = defs.map(d=>{
   const el = document.createElement('div');
@@ -113,10 +116,19 @@ const riders = defs.map(d=>{
   return {...d, el, x:0, y:0};
 });
 
+// ---------- Rota ----------
+function pos(r,p){
+  const top=H*0.13, span=H*0.72, a=p*FREQ*Math.PI*2;
+  const x=W*(r.lane+AMP*Math.sin(a)), y=top+p*span+r.dy*p;
+  const dx=W*AMP*Math.cos(a)*FREQ*Math.PI*2, dy=span+r.dy;
+  return {x,y,dx,dy};
+}
+
 // ---------- Kar ----------
 const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+const tv=document.getElementById('tracks'), tctx=tv.getContext('2d');
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of [cv,tv]){c.width=W*DPR;c.height=H*DPR;}ctx.setTransform(DPR,0,0,DPR,0,0);tctx.setTransform(DPR,0,0,DPR,0,0);}
 resize(); addEventListener('resize',resize);
 const flakes = Array.from({length:160},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+0.8,s:Math.random()*0.8+0.4,w:Math.random()*Math.PI*2}));
 const spray = [];
@@ -131,35 +143,56 @@ function frame(){
   prog += (target-prog)*0.12;
   const speed = Math.abs(prog-lastProg); lastProg=prog;
 
+  // izler
+  tctx.clearRect(0,0,W,H);
+  if(prog>0.003){
+    tctx.lineCap='round'; tctx.lineJoin='round';
+    for(const r of riders){
+      const offs = r.t==='ski' ? [-6,6] : [0];
+      const wide = r.t==='ski' ? 2.6 : 8;
+      for(const o of offs){
+        for(const pass of [0,1]){
+          tctx.beginPath();
+          const steps=Math.max(2,Math.ceil(prog/0.0025));
+          for(let i=0;i<=steps;i++){
+            const p=prog*i/steps, q=pos(r,p);
+            const len=Math.hypot(q.dx,q.dy)||1, nx=q.dy/len, ny=-q.dx/len;
+            const sh = pass===0 ? 1.2 : -0.6;
+            const px=q.x+nx*o+sh, py=q.y+ny*o+sh;
+            i?tctx.lineTo(px,py):tctx.moveTo(px,py);
+          }
+          tctx.strokeStyle = pass===0 ? 'rgba(90,130,180,.38)' : 'rgba(255,255,255,.9)';
+          tctx.lineWidth = pass===0 ? wide : wide*0.55;
+          tctx.stroke();
+        }
+      }
+    }
+  }
+
   // kayakçılar
-  const top = H*0.13, span = H*0.72;
   for(const r of riders){
-    const a = prog*FREQ*Math.PI*2;
-    const x = W*(r.lane + AMP*Math.sin(a));
-    const y = top + prog*span + r.dy*prog;
-    const dx = W*AMP*Math.cos(a)*FREQ*Math.PI*2;
-    const dyy = span + r.dy;
-    const ang = prog<0.002 ? 0 : -Math.atan2(dx*0.4, dyy)*180/Math.PI;
+    const q=pos(r,prog), x=q.x, y=q.y;
+    const ang = prog<0.002 ? 0 : -Math.atan2(q.dx, q.dy)*180/Math.PI;
     const bob = Math.sin(t*2+r.lane*9)*1.5;
     r.el.style.transform = `translate(${x}px,${y+bob}px) rotate(${ang}deg)`;
     if(speed>0.0006 && Math.random()<0.9){
-      for(let k=0;k<2;k++) spray.push({x:x+(Math.random()-.5)*20,y:y-14+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2-0.3,life:1,r:Math.random()*3+1.5});
+      for(let k=0;k<2;k++) spray.push({x:x+(Math.random()-.5)*20,y:y+14+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2-0.3,life:1,r:Math.random()*3+1.5});
     }
   }
 
   // kar
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#fff';
+  ctx.fillStyle='#fff'; ctx.strokeStyle='#7fa6cf'; ctx.lineWidth=0.8;
   for(const f of flakes){
     f.w+=0.01; f.y+=f.s; f.x+=Math.sin(f.w)*0.4+0.15;
     if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
     if(f.x>W+5)f.x=-5;
-    ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=0.9; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=0.35; ctx.stroke();
   }
   for(let i=spray.length-1;i>=0;i--){
     const p=spray[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; p.life-=0.03;
     if(p.life<=0){spray.splice(i,1);continue;}
-    ctx.globalAlpha=p.life*0.8; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=p.life*0.85; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=p.life*0.3; ctx.stroke();
   }
   if(spray.length>600) spray.splice(0,spray.length-600);
   ctx.globalAlpha=1;
