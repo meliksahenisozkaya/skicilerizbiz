@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hız Ölçer · Skicileriz Biz</title>
+<meta name="description" content="Pistte ne kadar hızlı gittin? Skicileriz Biz hız ölçeri.">
+<meta name="theme-color" content="#0d1a38">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skicileriz">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eaf6ff;background:linear-gradient(180deg,#0b1530 0%,#14244a 55%,#1d3260 100%);min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+header h1{font-size:1.35rem;font-weight:900}
+header h1 span{color:#7fd3ff}
+header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(160,200,255,.22);border-radius:22px;padding:18px;margin-top:14px}
+.inst{background:#fff;color:#17325c;border:0;display:flex;gap:12px;align-items:center}
+.inst img{width:52px;height:52px;border-radius:12px;flex-shrink:0}
+.inst b{display:block}
+.inst p{font-size:.88rem;opacity:.8;margin-top:2px;line-height:1.35}
+.inst .acts{display:flex;flex-direction:column;gap:6px;margin-left:auto}
+.btn{font:inherit;font-weight:900;font-size:16px;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;border:2px solid #7fd3ff;background:transparent;color:#eaf6ff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:linear-gradient(180deg,#3d8be0,#1f5fb0);border-color:#3d8be0;color:#fff}
+.btn.stop{background:#d64545;border-color:#d64545;color:#fff}
+.btn.sm{font-size:14px;padding:8px 14px;min-height:40px;border-color:#17325c;color:#17325c}
+.btn.sm.pri{color:#fff;border-color:#1f5fb0}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:20px;height:20px}
+.gauge{text-align:center;padding:10px 0 4px}
+.gauge .lbl{font-weight:800;letter-spacing:.18em;font-size:.75rem;text-transform:uppercase;color:#9fc4ec}
+.gauge .v{font-size:clamp(5rem,26vw,8rem);font-weight:900;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.gauge .u{font-size:1.1rem;font-weight:800;color:#7fd3ff}
+.status{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;font-weight:700;font-size:.9rem;color:#cfe6ff;min-height:1.4em;text-align:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#6b7f99;flex-shrink:0}
+.dot.ok{background:#3ccf7a}.dot.weak{background:#ffcf5a}.dot.rec{background:#ff5a5a;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot.rec{animation:none}}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.mini div{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 8px;text-align:center}
+.mini small{display:block;font-size:.72rem;font-weight:800;color:#9fc4ec;text-transform:uppercase;letter-spacing:.06em}
+.mini b{display:block;font-size:1.25rem;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chart{width:100%;height:auto;display:block;margin-top:14px;border-radius:14px;background:rgba(0,0,0,.18)}
+.res h2{font-size:1.3rem;font-weight:900}
+.res .big{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.res .big b{font-size:3.4rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.res .big span{font-weight:800;color:#7fd3ff}
+.res .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.res .grid div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px}
+.res .grid small{display:block;font-size:.75rem;font-weight:800;color:#9fc4ec;text-transform:uppercase;letter-spacing:.06em}
+.res .grid b{display:block;font-size:1.35rem;font-weight:900;margin-top:3px}
+.note{font-size:.86rem;line-height:1.45;color:#b9d3ef;margin-top:14px}
+.msg{margin-top:12px;font-weight:800;text-align:center;min-height:1.2em;color:#ffcf5a}
+.prompt h2{font-size:1.15rem;font-weight:900}
+.prompt p{margin-top:8px;line-height:1.45;color:#cfe6ff}
+.prompt ul{margin:10px 0 0 18px;line-height:1.6;color:#cfe6ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Skicileriz <span>Biz</span> · Hız Ölçer</h1>
+    <a href="/">← Site</a>
+  </header>
+
+  <!-- Ana ekrana ekleme daveti -->
+  <section class="card inst" id="inst" hidden>
+    <img src="/icons/192.png" alt="">
+    <div>
+      <b>Ana ekrana ekle</b>
+      <p id="instTxt">Hız ölçeri uygulama gibi tek dokunuşla aç.</p>
+    </div>
+    <div class="acts">
+      <button class="btn sm pri" id="instBtn" type="button">Ekle</button>
+      <button class="btn sm" id="instNo" type="button">Sonra</button>
+    </div>
+  </section>
+
+  <!-- Konum izni öncesi açıklama -->
+  <section class="card prompt" id="pre" hidden>
+    <h2>Konumuna erişmemiz gerekiyor</h2>
+    <p>Hızını telefonunun GPS'i ölçer. "Başlat"a basınca telefon konum izni soracak, <b>izin ver</b>.</p>
+    <ul>
+      <li>Konumun hiçbir yere gönderilmez, sadece bu telefonda kalır.</li>
+      <li>Kayıt sırasında ekranı açık tut; telefon kilitlenirse ölçüm durabilir.</li>
+    </ul>
+    <div class="row"><button class="btn pri" id="preOk" type="button">Anladım, başlat</button><button class="btn" id="preNo" type="button">Vazgeç</button></div>
+  </section>
+
+  <!-- Canlı ölçüm -->
+  <section class="card" id="live">
+    <div class="gauge">
+      <div class="lbl">Anlık hız</div>
+      <div class="v" id="spd" aria-live="off">0</div>
+      <div class="u">km/sa</div>
+    </div>
+    <div class="status" id="status" role="status"><span class="dot" id="dot"></span><span id="stTxt">Hazır. Başlat'a bas, kaymaya başla.</span></div>
+    <div class="mini">
+      <div><small>Süre</small><b id="mT">0:00</b></div>
+      <div><small>Maks</small><b id="mMax">0</b></div>
+      <div><small>Mesafe</small><b id="mD">0 m</b></div>
+    </div>
+    <canvas class="chart" id="liveChart" width="1000" height="360" aria-label="Kayıt boyunca hız grafiği" role="img" hidden></canvas>
+    <div class="row">
+      <button class="btn pri" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Başlat</button>
+      <button class="btn stop" id="stop" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>Durdur</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <!-- Sonuç -->
+  <section class="card res" id="res" hidden>
+    <h2>Pist raporun</h2>
+    <div class="big"><b id="rMax">0</b><span>km/sa maks hız</span></div>
+    <canvas class="chart" id="resChart" width="1000" height="420" role="img" aria-label="Hız grafiği"></canvas>
+    <div class="grid">
+      <div><small>Ortalama hız</small><b id="rAvg">0 km/sa</b></div>
+      <div><small>Mesafe</small><b id="rD">0 m</b></div>
+      <div><small>Süre</small><b id="rT">0:00</b></div>
+      <div><small>İrtifa farkı</small><b id="rAlt">–</b></div>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>PNG indir (9:16)</button>
+      <button class="btn" id="again" type="button">Yeni kayıt</button>
+    </div>
+    <p class="note">Bu rapor kaydedilmez; sayfayı kapatınca silinir. Saklamak için PNG olarak indir.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='skHizKayit';
+const fmt=(n,d=1)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
+const dist=m=>m<1000?Math.round(m)+' m':fmt(m/1000,2)+' km';
+function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;const s=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+
+// ---------- ana ekrana ekleme ----------
+let deferred=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let instNo=false;try{instNo=localStorage.getItem('skInstNo')==='1';}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!instNo&&!standalone)$('inst').hidden=false;});
+if(isIOS&&!standalone&&!instNo){$('inst').hidden=false;$('instTxt').textContent='Safari\'de alttaki Paylaş düğmesine (kare ve yukarı ok) dokun, sonra "Ana Ekrana Ekle"yi seç.';$('instBtn').hidden=true;}
+$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice;}catch(e){}deferred=null;$('inst').hidden=true;};
+$('instNo').onclick=()=>{$('inst').hidden=true;try{localStorage.setItem('skInstNo','1');}catch(e){}};
+addEventListener('appinstalled',()=>{$('inst').hidden=true;});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+// ---------- kayıt ----------
+let S=null, watch=null, wake=null, tick=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+function status(cls,txt){$('dot').className='dot '+cls;$('stTxt').textContent=txt;}
+function msg(t){$('msg').textContent=t||'';}
+
+async function lockScreen(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;});}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&S.running)lockScreen();});
+
+function begin(resume){
+  if(!('geolocation' in navigator)){msg('Bu tarayıcı konum desteklemiyor.');return;}
+  if(!resume)S={start:Date.now(),end:0,running:true,pts:[],max:0,dist:0,last:null,raw:[]};
+  S.running=true;save();
+  $('start').hidden=true;$('stop').hidden=false;$('res').hidden=true;$('liveChart').hidden=false;msg('');
+  status('','GPS aranıyor… açık alanda daha hızlı bulur.');
+  lockScreen();
+  watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  clearInterval(tick);tick=setInterval(()=>{$('mT').textContent=dur(Date.now()-S.start);drawChart($('liveChart'),S.pts,false);},1000);
+}
+function onErr(e){
+  if(e.code===1){finishUI(true);msg('Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verip tekrar dene.');status('','İzin yok');}
+  else status('weak','GPS sinyali zayıf, açık alana çık…');
+}
+function onPos(p){
+  if(!S||!S.running)return;
+  const c=p.coords,t=p.timestamp||Date.now(),acc=c.accuracy||999;
+  const pt={t,lat:c.latitude,lon:c.longitude,alt:c.altitude,acc};
+  if(acc>40){status('weak','GPS sinyali zayıf (±'+Math.round(acc)+' m)');return;}
+  let v=null;
+  if(c.speed!=null&&c.speed>=0&&!isNaN(c.speed))v=c.speed*3.6;
+  if(S.last){const dt=(t-S.last.t)/1000;if(dt<.5)return;const d=hav(S.last,pt);
+    if(v==null)v=d/dt*3.6;
+    if(v>200)return; // gerçek dışı sıçrama
+    if(v>2)S.dist+=d;}
+  else if(v==null)v=0;
+  S.last=pt;
+  // anlık sıçramaları ele: son 3 ölçümün ortancası
+  S.raw.push(v);if(S.raw.length>3)S.raw.shift();
+  const med=[...S.raw].sort((a,b)=>a-b)[Math.floor(S.raw.length/2)];
+  if(med>S.max)S.max=med;
+  S.pts.push({t:t-S.start,v:Math.round(med*10)/10,alt:c.altitude==null?null:Math.round(c.altitude)});
+  if(S.pts.length>20000)S.pts.splice(0,S.pts.length-20000);
+  $('spd').textContent=Math.round(med);$('mMax').textContent=Math.round(S.max);$('mD').textContent=dist(S.dist);
+  status('rec','Kayıt sürüyor · GPS ±'+Math.round(acc)+' m');
+  save();
+}
+function finishUI(silent){
+  if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearInterval(tick);
+  if(wake){wake.release().catch(()=>{});wake=null;}
+  $('start').hidden=false;$('stop').hidden=true;
+}
+function stop(){
+  if(!S)return;S.running=false;S.end=Date.now();save();finishUI();
+  $('spd').textContent='0';status('','Kayıt bitti.');showResult();
+  try{localStorage.removeItem(KEY);}catch(e){} // kalıcı kayıt yok
+}
+function stats(){
+  const pts=S.pts,mv=pts.filter(p=>p.v>2);
+  const avg=mv.length?mv.reduce((a,p)=>a+p.v,0)/mv.length:0;
+  const alts=pts.map(p=>p.alt).filter(a=>a!=null);
+  const altD=alts.length>1?Math.max(...alts)-Math.min(...alts):null;
+  return {max:S.max,avg,dist:S.dist,time:(S.end||Date.now())-S.start,altD};
+}
+function showResult(){
+  const st=stats();
+  $('rMax').textContent=fmt(st.max);$('rAvg').textContent=fmt(st.avg)+' km/sa';$('rD').textContent=dist(st.dist);
+  $('rT').textContent=dur(st.time);$('rAlt').textContent=st.altD==null?'–':Math.round(st.altD)+' m';
+  $('res').hidden=false;$('liveChart').hidden=true;
+  drawChart($('resChart'),S.pts,true);
+  $('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+
+// ---------- grafik ----------
+function drawChart(cv,pts,final,o={}){
+  const x=cv.getContext('2d'),W=o.w||cv.width,H=o.h||cv.height,ox=o.x||0,oy=o.y||0;
+  const L=70,R=24,T=28,B=50,pw=W-L-R,ph=H-T-B;
+  if(!o.keep){x.clearRect(ox,oy,W,H);}
+  x.save();x.translate(ox,oy);
+  const tmax=Math.max(60000,pts.length?pts[pts.length-1].t:0);
+  const vmax=Math.max(20,Math.ceil((Math.max(0,...pts.map(p=>p.v))+5)/20)*20);
+  x.font='700 22px system-ui,sans-serif';x.fillStyle=o.axis||'#9fc4ec';x.strokeStyle=o.grid||'rgba(160,200,255,.18)';x.lineWidth=1.5;
+  for(let i=0;i<=4;i++){const yv=vmax*i/4,y=T+ph-ph*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(Math.round(yv),L-12,y);}
+  const step=tmax<=5*60000?60000:tmax<=20*60000?5*60000:15*60000;
+  x.textAlign='center';x.textBaseline='top';
+  for(let t=0;t<=tmax+1;t+=step){const X=L+pw*t/tmax;x.fillText(Math.round(t/60000)+' dk',X,T+ph+12);}
+  if(pts.length>1){
+    const P=pts.map(p=>[L+pw*p.t/tmax,T+ph-ph*Math.min(p.v,vmax)/vmax]);
+    const g=x.createLinearGradient(0,T,0,T+ph);g.addColorStop(0,o.fillTop||'rgba(127,211,255,.55)');g.addColorStop(1,'rgba(127,211,255,0)');
+    x.beginPath();x.moveTo(P[0][0],T+ph);P.forEach(q=>x.lineTo(q[0],q[1]));x.lineTo(P[P.length-1][0],T+ph);x.closePath();x.fillStyle=g;x.fill();
+    x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.strokeStyle=o.line||'#7fd3ff';x.lineWidth=o.lw||4;x.lineJoin='round';x.stroke();
+    if(final){let mi=0;pts.forEach((p,i)=>{if(p.v>pts[mi].v)mi=i;});const q=P[mi];
+      x.fillStyle='#ffcf5a';x.beginPath();x.arc(q[0],q[1],o.dot||9,0,7);x.fill();
+      x.font='900 '+(o.fs||24)+'px system-ui,sans-serif';x.textAlign=q[0]>L+pw*.8?'right':'center';x.textBaseline='bottom';x.fillStyle='#ffcf5a';x.fillText(fmt(pts[mi].v)+' km/sa',q[0],q[1]-14);}
+  }else{x.fillStyle=o.axis||'#9fc4ec';x.textAlign='center';x.textBaseline='middle';x.fillText(final?'Yeterli veri yok':'Hareket bekleniyor…',L+pw/2,T+ph/2);}
+  x.restore();
+}
+
+// ---------- 9:16 PNG ----------
+const YETI='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -125 120 140"><path d="M-38 -55 q-14 -10 -10 -26 q-2 -14 12 -18 q2 -16 18 -16 q6 -12 18 -6 q12 -6 18 6 q16 0 18 16 q14 4 12 18 q4 16 -10 26 q8 12 2 26 q-2 16 -18 20 q-10 10 -22 4 q-12 6 -22 -4 q-16 -4 -18 -20 q-6 -14 2 -26 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/><path d="M-40 -60 q-26 -16 -22 -42 q8 -6 14 2 q-2 18 16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/><path d="M40 -60 q26 -16 22 -42 q-8 -6 -14 2 q2 18 -16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/><ellipse cx="-20" cy="-4" rx="15" ry="13" fill="#eef5ff" stroke="#9fb9d8" stroke-width="2"/><ellipse cx="20" cy="-4" rx="15" ry="13" fill="#eef5ff" stroke="#9fb9d8" stroke-width="2"/><path d="M-26 -88 q26 -16 52 0 q6 18 -4 30 q-22 12 -44 0 q-10 -12 -4 -30 Z" fill="#8fb8e8"/><circle cx="-11" cy="-80" r="8" fill="#fff"/><circle cx="11" cy="-80" r="8" fill="#fff"/><circle cx="-9" cy="-79" r="4" fill="#132542"/><circle cx="13" cy="-79" r="4" fill="#132542"/><path d="M-20 -92 l12 5 M20 -92 l-12 5" stroke="#3d5f8f" stroke-width="3.5" stroke-linecap="round"/><path d="M-14 -66 q14 14 28 0 q-2 -8 -14 -8 q-12 0 -14 8 Z" fill="#7a2337"/><path d="M-10 -71 l3 6 l3 -6 Z M4 -71 l3 6 l3 -6 Z" fill="#fff"/></svg>';
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+async function poster(){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const st=stats();
+  const F='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#08112a');g.addColorStop(.6,'#15284f');g.addColorStop(1,'#22396b');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<70;i++){x.beginPath();x.arc((i*233)%W,(i*397)%1300,(i%3)*.9+1.2,0,7);x.fill();}
+  x.fillStyle='#fff6d6';x.beginPath();x.arc(880,180,62,0,7);x.fill();x.fillStyle='#08112a';x.beginPath();x.arc(905,160,56,0,7);x.fill();
+  // başlık
+  x.textAlign='left';x.textBaseline='alphabetic';x.font='900 84px '+F;x.fillStyle='#fff';x.fillText('Skicileriz',80,200);
+  const w1=x.measureText('Skicileriz ').width;x.fillStyle='#7fd3ff';x.fillText('Biz',80+w1,200);
+  x.font='800 34px '+F;x.fillStyle='#9fc4ec';x.fillText('PİST RAPORU',82,258);
+  const d0=new Date(S.start),d1=new Date(S.end||Date.now());
+  x.font='700 32px '+F;x.fillStyle='#cfe6ff';
+  x.fillText(d0.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+' · '+d0.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'–'+d1.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),82,306);
+  // maks hız
+  x.font='800 38px '+F;x.fillStyle='#ffcf5a';x.fillText('MAKSİMUM HIZ',80,440);
+  x.font='900 260px '+F;x.fillStyle='#fff';const mv=fmt(st.max);x.fillText(mv,70,680);
+  const mw=x.measureText(mv).width;x.font='900 64px '+F;x.fillStyle='#7fd3ff';x.fillText('km/sa',90+mw,672);
+  // grafik paneli
+  x.fillStyle='rgba(255,255,255,.07)';rr(x,60,740,960,560,36);x.fill();x.strokeStyle='rgba(160,200,255,.25)';x.lineWidth=2;x.stroke();
+  x.font='800 30px '+F;x.fillStyle='#cfe6ff';x.textAlign='left';x.fillText('Hız grafiği (km/sa)',96,800);
+  drawChart(c,S.pts,true,{x:70,y:820,w:930,h:460,keep:true,lw:6,dot:12,fs:30});
+  // istatistik kartları
+  const cards=[['Ortalama hız',fmt(st.avg)+' km/sa'],['Mesafe',dist(st.dist)],['Süre',dur(st.time)],['İrtifa farkı',st.altD==null?'–':Math.round(st.altD)+' m']];
+  cards.forEach((k,i)=>{const X=60+(i%2)*490,Y=1340+Math.floor(i/2)*170;x.fillStyle='rgba(255,255,255,.09)';rr(x,X,Y,470,150,28);x.fill();
+    x.textAlign='left';x.font='800 28px '+F;x.fillStyle='#9fc4ec';x.fillText(k[0].toLocaleUpperCase('tr-TR'),X+32,Y+56);
+    x.font='900 54px '+F;x.fillStyle='#fff';x.fillText(k[1],X+32,Y+118);});
+  // dağlar + kar
+  x.fillStyle='#2b4677';x.beginPath();x.moveTo(0,H);x.lineTo(0,1760);x.lineTo(180,1690);x.lineTo(330,1770);x.lineTo(520,1680);x.lineTo(700,1775);x.lineTo(880,1700);x.lineTo(W,1760);x.lineTo(W,H);x.fill();
+  x.fillStyle='#eaf6ff';x.beginPath();x.moveTo(0,H);x.lineTo(0,1835);x.quadraticCurveTo(270,1795,540,1830);x.quadraticCurveTo(810,1865,W,1825);x.lineTo(W,H);x.fill();
+  const yi=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(YETI));if(yi)x.drawImage(yi,830,1650,190,222);
+  x.font='800 30px '+F;x.fillStyle='#17325c';x.textAlign='left';x.fillText('www.skicilerizbiz.com',80,1890);
+  return c;
+}
+async function download(){
+  $('dl').disabled=true;
+  try{const c=await poster();const b=await new Promise(r=>c.toBlob(r,'image/png'));const name='skicileriz-biz-pist-raporu.png';
+    const f=new File([b],name,{type:'image/png'});
+    if(isIOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pist raporum'});}catch(e){}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
+  }finally{$('dl').disabled=false;}
+}
+
+// ---------- düğmeler ----------
+$('start').onclick=()=>{$('pre').hidden=false;$('pre').scrollIntoView({block:'center'});};
+$('preNo').onclick=()=>{$('pre').hidden=true;};
+$('preOk').onclick=()=>{$('pre').hidden=true;begin(false);};
+$('stop').onclick=stop;
+$('again').onclick=()=>{S=null;$('res').hidden=true;$('spd').textContent='0';$('mT').textContent='0:00';$('mMax').textContent='0';$('mD').textContent='0 m';status('','Hazır. Başlat\'a bas, kaymaya başla.');scrollTo({top:0});};
+$('dl').onclick=download;
+
+// sayfa yenilendiyse yarım kalan kaydı sürdür
+const old=load();
+if(old&&old.running){S=old;begin(true);msg('Yarım kalan kayıt sürdürülüyor.');}
+})();
+</script>
+</body>
+</html>
