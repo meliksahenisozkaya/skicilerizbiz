@@ -1,0 +1,17 @@
+{
+  "name": "skiciyizbiz",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "skiciyizbiz-yorumlar",
+      "database_id": "28832a2a-f212-4d77-8691-adc19c95e4a7"
+    }
+  ]
+}
