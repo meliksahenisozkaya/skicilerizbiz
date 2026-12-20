@@ -38,7 +38,48 @@ async function ensure(db){
   try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN ok INTEGER NOT NULL DEFAULT 1").run(); }catch(e){}
   ready=true;
 }
-const isAdmin=(req,env)=>!!env.ADMIN_KEY&&req.headers.get('x-admin-key')===env.ADMIN_KEY;
+// ---- Yönetim girişi (kullanıcı adı + şifre → 7 günlük imzalı oturum) ----
+const enc=new TextEncoder();
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function hmac(key,msg){
+  const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return b64u(await crypto.subtle.sign('HMAC',k,enc.encode(msg)));
+}
+async function same(a,b){ // zamanlamaya dayanıklı karşılaştırma
+  const r=crypto.getRandomValues(new Uint8Array(16)).join(',');
+  return (await hmac(r,String(a)))===(await hmac(r,String(b)));
+}
+async function makeToken(env){
+  const exp=Date.now()+7*24*3600*1000;
+  return exp+'.'+(await hmac(env.ADMIN_PASS,'yonetim|'+exp));
+}
+async function isAdmin(req,env){
+  const k=req.headers.get('x-admin-key')||'';
+  if(!k) return false;
+  if(env.ADMIN_KEY&&await same(k,env.ADMIN_KEY)) return true;
+  if(!env.ADMIN_PASS) return false;
+  const [exp,sig]=k.split('.');
+  if(!exp||!sig||!(Number(exp)>Date.now())) return false;
+  return same(sig,await hmac(env.ADMIN_PASS,'yonetim|'+exp));
+}
+async function login(req,env){
+  if(req.method!=='POST') return json({error:'Desteklenmiyor'},405);
+  if(!env.ADMIN_PASS) return json({error:'Yönetici şifresi henüz Cloudflare\'e eklenmemiş.'},503);
+  await ensure(env.DB);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS girisler (ip TEXT NOT NULL, t INTEGER NOT NULL)").run();
+  const ip=req.headers.get('CF-Connecting-IP')||'?', since=Date.now()-15*60*1000;
+  await env.DB.prepare("DELETE FROM girisler WHERE t<?").bind(since).run();
+  const {results}=await env.DB.prepare("SELECT COUNT(*) AS n FROM girisler WHERE ip=?").bind(ip).all();
+  if(results[0].n>=8) return json({error:'Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.'},429);
+  let body={}; try{body=await req.json();}catch{}
+  const okUser=await same(String(body.user||'').trim().toLocaleLowerCase('tr'),(env.ADMIN_USER||'meliksah').toLocaleLowerCase('tr'));
+  const okPass=await same(String(body.pass||''),env.ADMIN_PASS);
+  if(!(okUser&&okPass)){
+    await env.DB.prepare("INSERT INTO girisler (ip,t) VALUES (?,?)").bind(ip,Date.now()).run();
+    return json({error:'Kullanıcı adı ya da şifre yanlış.'},401);
+  }
+  return json({ok:true,token:await makeToken(env)});
+}
 
 // Cloudflare Turnstile (robot doğrulaması)
 async function human(token, req, env){
@@ -59,7 +100,7 @@ async function api(req, env, url){
     const id=Number(url.searchParams.get('id'));
     if(req.method==='GET'){
       if(url.searchParams.get('bekleyen')){
-        if(!isAdmin(req,env)) return json({error:'Yetkin yok'},403);
+        if(!(await isAdmin(req,env))) return json({error:'Yetkin yok'},403);
         const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
         return json({items:results});
       }
@@ -82,13 +123,13 @@ async function api(req, env, url){
       return json({ok:true,pending:true});
     }
     if(req.method==='PATCH'){
-      if(!isAdmin(req,env)) return json({error:'Yetkin yok'},403);
+      if(!(await isAdmin(req,env))) return json({error:'Yetkin yok'},403);
       if(!Number.isInteger(id)||id<1) return json({error:'Geçersiz yorum'},400);
       await env.DB.prepare("UPDATE yorumlar SET ok=1 WHERE id=?").bind(id).run();
       return json({ok:true});
     }
     if(req.method==='DELETE'){
-      if(!isAdmin(req,env)) return json({error:'Yetkin yok'},403);
+      if(!(await isAdmin(req,env))) return json({error:'Yetkin yok'},403);
       if(!Number.isInteger(id)||id<1) return json({error:'Geçersiz yorum'},400);
       await env.DB.prepare("DELETE FROM yorumlar WHERE id=?").bind(id).run();
       return json({ok:true});
@@ -104,6 +145,7 @@ export default {
   async fetch(req, env){
     const url=new URL(req.url);
     if(url.pathname==='/api/yorumlar') return api(req, env, url);
+    if(url.pathname==='/api/giris') return login(req, env);
     return env.ASSETS.fetch(req);
   }
 };
