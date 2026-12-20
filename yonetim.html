@@ -87,7 +87,7 @@ async function load(){
   try{
     const pend=await (await call('/api/yorumlar?bekleyen=1')).json();
     $('nbek').textContent='('+pend.items.length+')';
-    const items=view==='bek'?pend.items:(await (await fetch('/api/yorumlar')).json()).items;
+    const items=view==='bek'?pend.items:(await (await fetch('/api/yorumlar?adet=100')).json()).items;
     list.innerHTML='';
     if(!items.length){list.innerHTML='<div class="empty">'+(view==='bek'?'Onay bekleyen not yok.':'Yayında not yok.')+'</div>';return;}
     items.forEach(it=>{
