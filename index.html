@@ -6,7 +6,7 @@
 <title>Skiciyiz Biz</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17325c;background:linear-gradient(180deg,#ffffff 0%,#eaf3fd 45%,#d9e8f7 100%);min-height:100vh;overflow-x:hidden;cursor:crosshair}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17325c;background:linear-gradient(180deg,#ffffff 0%,#eaf3fd 45%,#d9e8f7 100%);min-height:100vh;overflow-x:hidden;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 #tracks,#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #tracks{z-index:2}
 #actors{position:fixed;inset:0;pointer-events:none;z-index:2}
@@ -31,10 +31,6 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#173
 .yeti.dizzy .stars g{animation:spin 1s linear infinite;transform-origin:0 -112px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .yeti.dizzy .legL,.yeti.dizzy .legR,.yeti.dizzy .bod{animation:none}
-.bubble{position:absolute;left:0;top:0;background:#fff;color:#17325c;font-weight:800;font-size:14px;padding:8px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 22px rgba(10,30,70,.25);border:2px solid #17325c;opacity:0;transition:opacity .2s}
-.bubble.on{opacity:1}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#17325c;border-bottom:0}
-.bubble.yeti-b{background:#dff1ff;font-size:16px}
 .ball{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dbe9f7 60%,#a9c3e0);box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .poof{position:absolute;left:0;top:0;font-size:28px;transform:translate(-50%,-50%);animation:poof .6s ease-out forwards}
 @keyframes poof{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
@@ -178,31 +174,23 @@ const SC=()=>Math.max(.65,Math.min(1.25,W/1200));
 
 // kar zemini: herkes sadece karlı alanda dolaşsın
 const heroEl=document.getElementById('hero');
-function minY(){const r=heroEl.getBoundingClientRect();return Math.max(H*.12,r.top+r.height*.72);}
-const maxY=()=>H-40;
-
-// konuşma balonu
-function bubble(a,text,isYeti){
-  if(a.bub)a.bub.remove();
-  const b=document.createElement('div');b.className='bubble'+(isYeti?' yeti-b':'');b.textContent=text;fx.appendChild(b);
-  a.bub=b;a.bubT=performance.now()+2300;requestAnimationFrame(()=>b.classList.add('on'));
+const RIDGE=[[0,300],[260,195],[520,310],[760,175],[1040,300],[1300,205],[1440,270]];
+let heroR=heroEl.getBoundingClientRect();
+// ön dağın karlı sırtının ekrandaki yüksekliği (bunun üstü gökyüzü)
+function groundY(x){
+  const X=Math.max(0,Math.min(1440,x/W*1440)); let i=1; while(i<RIDGE.length-1&&RIDGE[i][0]<X)i++;
+  const [x0,y0]=RIDGE[i-1],[x1,y1]=RIDGE[i], yv=y0+(y1-y0)*(X-x0)/(x1-x0);
+  const h=heroR.height*.40; return heroR.bottom-h+yv/400*h;
 }
-const L={
-  flee:["Kaçııın!","Annemmm!","Yeti geliyooor!","Ben sadece kayak yapmaya geldim!","Fren neredeydi?!","Arkama bakmıyorum!","Bu pistte hız sınırı var mı?!","Sigortam var mıydı?","Hayır hayır hayır!"],
-  yeti:["Sadece sarılmak istiyorum!","Gel buraya minik!","Ben vejetaryenim, yemin ederim!","Kask güzelmiş, alabilir miyim?","Koşmak yasak!","HRRRAAAA!","Kaçma, fotoğraf çekilelim!","Bir dakika konuşalım!"],
-  caught:["Yakaladım! 🤗","Sarıldım, kaçma!","Bir tane daha!","Hıh! Kolaydı.","Şimdi arkadaş mıyız?"],
-  back:["İyiyim! İyiyim!","Hiçbir şey olmadı!","Bir daha asla!","Kayağım nerede?!","Bu sayılmaz!"],
-  dizzy:["Ayyy kafam!","Kim attı onu?!","Bu kartopu kişisel miydi?","Yıldızları görüyorum…","Hile bu!"],
-  miss:["Iskaladın! 😝","Hahaha, yaklaşamadın bile!","Bir daha dene!"]
-};
+const maxY=()=>H-40;
 
 // kayakçılar
 const COLS=[['ski','#e53e3e','#2d3748','#fff'],['board','#ff8a00','#3182ce','#1a202c'],['ski','#38a169','#1a202c','#f6e05e'],['board','#805ad5','#e53e3e','#fff'],['ski','#d69e2e','#2c5282','#e53e3e'],['board','#00b5d8','#d53f8c','#2d3748']];
 const riders=COLS.map((c,i)=>{const el=document.createElement('div');el.className='actor rider';el.innerHTML=c[0]==='ski'?skierSVG(c[1],c[2],c[3]):boarderSVG(c[1],c[2],c[3]);actors.appendChild(el);
-  return {t:c[0],el,x:W*(.1+i*.16),y:H*(.8+(i%3)*.05),vx:rnd(-1,1),vy:rnd(.5,1.5),w:rnd(0,6.28),state:'run',safe:0,trail:[[]],talk:0,ang:0};});
+  return {t:c[0],el,x:W*(.1+i*.16),y:H*(.86+(i%3)*.03),vx:rnd(-1,1),vy:rnd(.5,1.5),w:rnd(0,6.28),state:'run',safe:0,trail:[[]],ang:0};});
 // yeti
 const yel=document.createElement('div');yel.className='actor yeti';yel.innerHTML=YETI_SVG;actors.appendChild(yel);
-const yeti={el:yel,x:W*.5,y:H*.97,vx:0,vy:0,dizzy:0,sprint:0,talk:performance.now()+4000,prints:[],step:0,face:1};
+const yeti={el:yel,x:W*.5,y:H*.97,vx:0,vy:0,dizzy:0,sprint:0,prints:[],step:0,face:1};
 const score={y:0,k:0,h:0};
 const sy=document.getElementById('sy'),sk=document.getElementById('sk'),sh=document.getElementById('sh');
 function upd(){sy.textContent=score.y;sk.textContent=score.k;sh.textContent=score.h;}
@@ -215,16 +203,16 @@ const TRAIL=5000;
 let lastSY=scrollY;
 
 function respawn(r){
-  const left=yeti.x>W/2;r.x=left?rnd(W*.08,W*.35):rnd(W*.65,W*.92);r.y=minY()+rnd(10,60);
+  const left=yeti.x>W/2;r.x=left?rnd(W*.08,W*.35):rnd(W*.65,W*.92);r.y=Math.min(H-60,groundY(r.x)+rnd(30,80));
   r.vx=0;r.vy=1;r.state='run';r.safe=performance.now()+1800;r.trail.push([]);r.el.classList.remove('caught');
-  if(Math.random()<.8)bubble(r,pick(L.back));
 }
 function roar(){yeti.el.classList.remove('roar');void yeti.el.offsetWidth;yeti.el.classList.add('roar');}
 
 let last=performance.now();
 function frame(now){
   const dt=Math.min(2,(now-last)/16.67);last=now;
-  const s=SC(), sY=scrollY, top=minY(), bot=maxY();
+  heroR=heroEl.getBoundingClientRect();
+  const s=SC(), sY=scrollY, bot=maxY();
   layers.forEach(l=>l.style.transform=`translateY(${sY*parseFloat(l.dataset.sp)}px)`);
   const dS=sY-lastSY; lastSY=sY;
   if(dS){for(const r of riders)for(const t of r.trail)for(const q of t)q[1]-=dS; for(const p of yeti.prints)p.y-=dS;}
@@ -234,19 +222,18 @@ function frame(now){
   for(const r of riders){if(r.state!=='run')continue;const d=Math.hypot(r.x-yeti.x,r.y-yeti.y);if(d<best){best=d;target=r;}}
   if(yeti.dizzy>now){yeti.vx*=.9;yeti.vy*=.9;}
   else if(target){
-    if(yeti.sprint<now && Math.random()<.004*dt){yeti.sprint=now+1400;bubble(yeti,"SPRİNT ZAMANI! 💨",true);yeti.talk=now+2500;}
+    if(yeti.sprint<now && Math.random()<.004*dt)yeti.sprint=now+1400;
     const spd=(yeti.sprint>now?3.9:2.5)*s;
     const dx=target.x+target.vx*18-yeti.x, dy=target.y+target.vy*18-yeti.y, d=Math.hypot(dx,dy)||1;
     yeti.vx+=(dx/d*spd-yeti.vx)*.06*dt; yeti.vy+=(dy/d*spd-yeti.vy)*.06*dt;
   }
   yeti.x+=yeti.vx*dt; yeti.y+=yeti.vy*dt;
-  yeti.x=Math.max(50,Math.min(W-50,yeti.x)); yeti.y=Math.max(top+30,Math.min(bot+20,yeti.y));
+  yeti.x=Math.max(50,Math.min(W-50,yeti.x)); const yg=groundY(yeti.x)+25; if(yeti.y<yg){yeti.y=yg;if(yeti.vy<0)yeti.vy=0;} yeti.y=Math.min(bot+20,yeti.y);
   if(Math.abs(yeti.vx)>.3)yeti.face=yeti.vx>0?1:-1;
   yeti.el.style.transform=`translate(${yeti.x}px,${yeti.y}px) scale(${yeti.face*s},${s})`;
   yeti.el.classList.toggle('dizzy',yeti.dizzy>now);
   yeti.step+=Math.hypot(yeti.vx,yeti.vy)*dt;
   if(yeti.step>34){yeti.step=0;yeti.prints.push({x:yeti.x+(yeti.prints.length%2?14:-14)*s,y:yeti.y,t:now});if(yeti.prints.length>70)yeti.prints.shift();}
-  if(yeti.talk<now && yeti.dizzy<now){yeti.talk=now+rnd(3500,6500);bubble(yeti,pick(L.yeti),true);}
 
   // ---- kayakçılar: kaçar ----
   for(const r of riders){
@@ -255,16 +242,16 @@ function frame(now){
     let ax=0, ay=.008;
     r.w+=rnd(-.3,.3)*dt; ax+=Math.cos(r.w)*.06; ay+=Math.sin(r.w)*.05;
     const R=330*s;
-    if(d<R){const k=(1-d/R)*.55; ax+=dx/d*k; ay+=dy/d*k;
-      if(r.talk<now && Math.random()<.02){r.talk=now+rnd(2500,5000);bubble(r,pick(L.flee));}}
+    if(d<R){const k=(1-d/R)*.55; ax+=dx/d*k; ay+=dy/d*k;}
     for(const o of riders){if(o===r||o.state!=='run')continue;const ox=r.x-o.x,oy=r.y-o.y,od=Math.hypot(ox,oy)||1;if(od<70*s){ax+=ox/od*.12;ay+=oy/od*.12;}}
     const m=70*s;
-    if(r.x<m)ax+=.25; if(r.x>W-m)ax-=.25; if(r.y<top+m*.6)ay+=.3; if(r.y>bot-m*.5)ay-=.3;
+    const g=groundY(r.x)+22;
+    if(r.x<m)ax+=.25; if(r.x>W-m)ax-=.25; if(r.y<g+m*.6)ay+=.35; if(r.y>bot-m*.5)ay-=.3;
     r.vx+=ax*dt; r.vy+=ay*dt;
     const sp=Math.hypot(r.vx,r.vy), mx=(d<R?4.1:2.4)*s;
     if(sp>mx){r.vx*=mx/sp;r.vy*=mx/sp;}
     r.x+=r.vx*dt; r.y+=r.vy*dt;
-    r.x=Math.max(20,Math.min(W-20,r.x)); r.y=Math.max(top,Math.min(bot,r.y));
+    r.x=Math.max(20,Math.min(W-20,r.x)); const g2=groundY(r.x)+22; if(r.y<g2){r.y=g2;if(r.vy<0)r.vy=Math.abs(r.vy)*.5;} r.y=Math.min(bot,r.y);
     const ta=-Math.atan2(r.vx,r.vy)*180/Math.PI; const da=((ta-r.ang+540)%360)-180; r.ang+=da*.2;
     r.el.style.transform=`translate(${r.x}px,${r.y}px) rotate(${r.ang}deg) scale(${s})`;
     const tr=r.trail[r.trail.length-1], lp=tr[tr.length-1];
@@ -274,7 +261,7 @@ function frame(now){
     if(sp>2.6*s && Math.random()<.5) spray.push({x:r.x-r.vx*6,y:r.y-r.vy*6,vx:rnd(-.8,.8),vy:rnd(-1,-.2),life:1,r:rnd(1.5,4)});
     if(d<46*s && r.safe<now && yeti.dizzy<now){
       r.state='caught';r.back=now+1300;r.el.classList.add('caught');score.y++;upd();
-      bubble(yeti,pick(L.caught),true);yeti.talk=now+2600;roar();
+      roar();
       for(let k=0;k<26;k++)spray.push({x:r.x,y:r.y,vx:rnd(-3,3),vy:rnd(-3.5,1),life:1,r:rnd(2,5)});
     }
   }
@@ -303,11 +290,6 @@ function frame(now){
     tctx.globalAlpha=1;
   }
 
-  // ---- balonlar ----
-  for(const a of [yeti,...riders]){ if(!a.bub)continue;
-    const off=a===yeti?150*s:40*s, hw=a.bub.offsetWidth/2+8, bx=Math.max(hw,Math.min(W-hw,a.x)), by=Math.max(a.bub.offsetHeight+10,a.y-off); a.bub.style.transform=`translate(${bx}px,${by}px) translate(-50%,-100%)`;
-    if(now>a.bubT){a.bub.classList.remove('on');const b=a.bub;a.bub=null;setTimeout(()=>b.remove(),250);} }
-
   // ---- kar ----
   ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.strokeStyle='#7fa6cf';ctx.lineWidth=.8;
   for(const f of flakes){f.w+=.01*dt;f.y+=f.s*dt;f.x+=(Math.sin(f.w)*.4+.15)*dt;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}if(f.x>W+5)f.x=-5;
@@ -327,19 +309,23 @@ function frame(now){
 }
 
 // ================== KARTOPU ==================
-addEventListener('click',e=>{
-  if(e.target.closest('.card'))return;
-  const el=document.createElement('div');el.className='ball';fx.appendChild(el);
-  balls.push({el,sx:W/2,sy:H+20,tx:e.clientX,ty:e.clientY,t0:performance.now()});
-});
+// iPhone dahil her cihazda çalışsın: kısa dokunuş/tık = atış, kaydırma = atış yok
+let down=null;
+function throwAt(x,y){const el=document.createElement('div');el.className='ball';fx.appendChild(el);balls.push({el,sx:W/2,sy:H+20,tx:x,ty:y,t0:performance.now()});}
+addEventListener('pointerdown',e=>{down=e.target.closest('.card')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerup',e=>{
+  if(!down)return; const d=down; down=null;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12 && performance.now()-d.t<600) throwAt(e.clientX,e.clientY);
+},{passive:true});
+addEventListener('pointercancel',()=>{down=null;});
 function hit(x,y){
   const p=document.createElement('div');p.className='poof';p.textContent='💥';p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);setTimeout(()=>p.remove(),600);
   for(let k=0;k<14;k++)spray.push({x,y,vx:rnd(-2.5,2.5),vy:rnd(-3,0),life:1,r:rnd(1.5,4)});
   const s=SC(), d=Math.hypot(x-yeti.x,y-(yeti.y-60*s)), now=performance.now();
   if(d<95*s){
-    yeti.dizzy=now+2600; yeti.talk=now+3000; score.h++; score.k++; upd();
-    bubble(yeti,pick(L.dizzy),true); document.querySelectorAll('section,#actors').forEach(el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');});
-  } else if(Math.random()<.35){ bubble(yeti,pick(L.miss),true); yeti.talk=now+2600; }
+    yeti.dizzy=now+2600; score.h++; score.k++; upd();
+    document.querySelectorAll('section,#actors').forEach(el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');});
+  }
 }
 
 // ================== FOTOĞRAFLAR ==================
@@ -347,7 +333,6 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 document.querySelectorAll('section .row').forEach(r=>io.observe(r));
 
 requestAnimationFrame(frame);
-setTimeout(()=>{bubble(yeti,"Selam! Kayakçılarla oyun oynuyoruz 😈",true);},900);
 </script>
 </body>
 </html>
