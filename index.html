@@ -84,6 +84,16 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .dmsg.err{color:#d64545}.dmsg.ok{color:#2f855a}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cf-turnstile{margin-top:10px;min-height:65px}
+.dphoto{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dpbtn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#17325c;background:#f7fbff;border:2px dashed #9fbfe3;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+.dpbtn:hover{border-color:#2b6cb0;background:#fff}
+.dpbtn svg{width:20px;height:20px}
+.dprev{position:relative;width:84px;height:84px}
+.dprev img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid #cfe0f5}
+.dprev button{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#17325c;color:#fff;font:inherit;font-weight:900;font-size:18px;line-height:1;cursor:pointer}
+.nimg{display:block;margin-top:10px;border-radius:10px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 12px rgba(10,30,70,.15)}
+.nimg img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
+.prow img{display:block;margin-top:8px;max-width:220px;max-height:220px;border-radius:10px;object-fit:cover}
 .pend{position:relative;z-index:3;width:min(1100px,100%);margin-top:30px;background:#fff;border:2px dashed #2b6cb0;border-radius:18px;padding:16px 18px}
 .pend h3{font-size:1.1rem;font-weight:900;margin-bottom:10px}
 .prow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid #e1ecf8}
@@ -138,6 +148,11 @@ footer p{margin-top:8px;opacity:.7}
     <input class="hp" id="dweb" tabindex="-1" aria-hidden="true" placeholder="website">
     <div class="emos" id="emos"></div>
     <textarea id="dtext" maxlength="400" placeholder="Pistten bir anı, yetiye bir mesaj ya da kayakçılara bir tavsiye…"></textarea>
+    <div class="dphoto">
+      <label class="dpbtn" for="dfoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><span id="dpbtxt">Fotoğraf ekle (isteğe bağlı)</span></label>
+      <input id="dfoto" type="file" accept="image/*" hidden>
+      <div class="dprev" id="dprev" hidden><img id="dprevimg" alt="Nota eklenecek fotoğraf"><button type="button" id="dprm" aria-label="Fotoğrafı kaldır">×</button></div>
+    </div>
     <div class="cf-turnstile" id="dts" data-sitekey="0x4AAAAAAG5eqy_FGV_N1fsU" data-language="tr" data-theme="light" data-size="flexible"></div>
     <div class="drow"><small id="dcount">0 / 400</small><button class="dbtn" id="dsend" type="submit">Deftere yaz ✍️</button></div>
     <div class="dmsg" id="dmsg"></div>
@@ -366,7 +381,10 @@ function noteEl(it,i){
   const n=document.createElement('div');n.className='note';n.style.setProperty('--r',((i*37)%7-3)+'deg');
   const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.textContent=it.emoji;w.append(e,document.createTextNode(it.name));
   const p=document.createElement('p');p.textContent=it.msg; const tm=document.createElement('time');tm.textContent=ago(it.t);
-  n.append(w,p,tm);
+  n.append(w,p);
+  if(it.f){const a=document.createElement('a');a.className='nimg';a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';
+    const im=document.createElement('img');im.src='/api/foto?id='+it.id;im.loading='lazy';im.alt=it.name+' adlı kişinin pist fotoğrafı';a.appendChild(im);n.appendChild(a);}
+  n.appendChild(tm);
   if(ADMIN){const x=document.createElement('button');x.className='del';x.title='Sil';x.textContent='🗑️';x.onclick=async()=>{
     if(!confirm('Bu yorum silinsin mi?'))return;
     const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});
@@ -379,6 +397,28 @@ async function loadNotes(){
     j.items.forEach((it,i)=>notes.appendChild(noteEl(it,i)));
   }catch(e){notes.innerHTML='<div class="empty">Defter şu an açılamadı, biraz sonra tekrar dene.</div>';}
 }
+// ---- Nota fotoğraf ekleme: telefonda küçültülür (en çok 1000 px, JPEG) ----
+let FOTO='';
+const dfoto=document.getElementById('dfoto'),dprev=document.getElementById('dprev'),dprevimg=document.getElementById('dprevimg'),dpbtxt=document.getElementById('dpbtxt');
+function clearFoto(){FOTO='';dprev.hidden=true;dprevimg.removeAttribute('src');dpbtxt.textContent='Fotoğraf ekle (isteğe bağlı)';}
+document.getElementById('dprm').onclick=clearFoto;
+dfoto.addEventListener('change',()=>{
+  const f=dfoto.files&&dfoto.files[0];dfoto.value='';if(!f)return;
+  if(!/^image\//.test(f.type)){dmsg.className='dmsg err';dmsg.textContent='Sadece fotoğraf ekleyebilirsin.';return;}
+  dpbtxt.textContent='Hazırlanıyor…';
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const m=1000,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}
+    URL.revokeObjectURL(url);
+    if(d.length>650000){clearFoto();dmsg.className='dmsg err';dmsg.textContent='Fotoğraf çok büyük, başka bir fotoğraf dene.';return;}
+    FOTO=d;dprevimg.src=d;dprev.hidden=false;dpbtxt.textContent='Fotoğrafı değiştir';
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);clearFoto();dmsg.className='dmsg err';dmsg.textContent='Bu fotoğraf açılamadı, başka bir fotoğraf dene.';};
+  im.src=url;
+});
 let lastSend=0;
 document.getElementById('dform').addEventListener('submit',async e=>{
   e.preventDefault(); dmsg.className='dmsg';
@@ -386,11 +426,11 @@ document.getElementById('dform').addEventListener('submit',async e=>{
   let ts='';try{ts=(window.turnstile&&turnstile.getResponse('#dts'))||'';}catch(_){}
   if(!ts){dmsg.className='dmsg err';dmsg.textContent='Önce robot olmadığını doğrula 🤖';return;}
   dsend.disabled=true; dmsg.textContent='Gönderiliyor…';
-  try{const r=await fetch('/api/yorumlar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:dname.value,msg:dtext.value,emoji:emo,ts,website:document.getElementById('dweb').value})});
+  try{const r=await fetch('/api/yorumlar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:dname.value,msg:dtext.value,emoji:emo,ts,foto:FOTO||undefined,website:document.getElementById('dweb').value})});
     const j=await r.json();
     if(!r.ok){dmsg.className='dmsg err';dmsg.textContent=j.error||'Bir sorun oldu.';}
     else{lastSend=Date.now();try{localStorage.setItem('skName',dname.value);}catch(_){}
-      dtext.value='';dcount.textContent='0 / 400';dmsg.className='dmsg ok';dmsg.textContent='Notun onaya gitti! Yeti okuyup onaylayınca defterde görünecek 👀';
+      dtext.value='';dcount.textContent='0 / 400';dmsg.className='dmsg ok';clearFoto();dmsg.textContent='Notun onaya gitti! Yeti okuyup onaylayınca defterde görünecek 👀';
       if(ADMIN)loadPending();}
   }catch(_){dmsg.className='dmsg err';dmsg.textContent='Bağlantı sorunu, tekrar dene.';}
   try{window.turnstile&&turnstile.reset('#dts');}catch(_){}
@@ -408,6 +448,8 @@ async function loadPending(){
       const row=document.createElement('div');row.className='prow';
       const t=document.createElement('div');const b=document.createElement('b');b.textContent=it.emoji+' '+it.name+' · '+ago(it.t);
       const p=document.createElement('p');p.textContent=it.msg;t.append(b,p);
+      if(it.f){const im=document.createElement('img');im.alt='Nottaki fotoğraf';t.appendChild(im);
+        fetch('/api/foto?id='+it.id,{headers:{'x-admin-key':ADMIN}}).then(r=>r.ok?r.blob():null).then(bl=>{if(bl)im.src=URL.createObjectURL(bl);});}
       const acts=document.createElement('div');acts.className='acts';
       const ok=document.createElement('button');ok.className='yes';ok.textContent='Onayla';
       ok.onclick=async()=>{const r=await fetch('/api/yorumlar?id='+it.id,{method:'PATCH',headers:{'x-admin-key':ADMIN}});if(r.ok){row.remove();loadNotes();}else alert('Onaylanamadı.');};
