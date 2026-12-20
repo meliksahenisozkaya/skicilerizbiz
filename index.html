@@ -22,13 +22,14 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .hint span{display:block;font-size:1.6rem;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(8px)}}
 .mtn{position:absolute;left:0;bottom:0;width:100%;height:38vh;z-index:1}
-.row{display:flex;gap:clamp(24px,6vw,80px);flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
-.card{position:relative;z-index:3;width:min(300px,78vw);background:#fff;color:#17325c;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.25,1.2)}
+.row{display:flex;align-items:flex-start;gap:clamp(24px,6vw,80px);flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
+.card{position:relative;z-index:3;margin:var(--oy,0) 0 0 var(--ox,0);width:min(300px,78vw);background:#fff;color:#17325c;padding:14px 14px 18px;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;transform:translateY(80px) rotate(var(--r,0deg)) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.25,1.2)}
 .card.show{opacity:1;transform:translateY(0) rotate(var(--r,0deg)) scale(1)}
 .card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:linear-gradient(135deg,#cfe6ff,#e9f3ff)}
 .card h3{margin-top:12px;font-size:1.25rem;font-weight:800}
 .card p{margin-top:2px;font-size:.95rem;opacity:.7}
 .tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;opacity:.75;z-index:3;color:#17325c}
+@media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}}
 footer{text-align:center;padding:60px 20px 120px;font-weight:700;color:#17325c;position:relative;z-index:3}
 </style>
 </head>
@@ -47,24 +48,24 @@ footer{text-align:center;padding:60px 20px 120px;font-weight:700;color:#17325c;p
 <section>
   <div class="tag">Ekip · 1</div>
   <div class="row">
-    <div class="card" style="--r:-4deg"><img src="https://i.pravatar.cc/400?img=12" alt="Ekip üyesi 1"><h3>Skici 1</h3><p>Kayak</p></div>
-    <div class="card" style="--r:3deg"><img src="https://i.pravatar.cc/400?img=47" alt="Ekip üyesi 2"><h3>Skici 2</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:-9deg;--oy:-60px;--ox:-40px"><img src="https://i.pravatar.cc/400?img=12" alt="Ekip üyesi 1"><h3>Skici 1</h3><p>Kayak</p></div>
+    <div class="card" style="--r:6deg;--oy:90px"><img src="https://i.pravatar.cc/400?img=47" alt="Ekip üyesi 2"><h3>Skici 2</h3><p>Snowboard</p></div>
   </div>
 </section>
 
 <section>
   <div class="tag">Ekip · 2</div>
   <div class="row">
-    <div class="card" style="--r:2deg"><img src="https://i.pravatar.cc/400?img=33" alt="Ekip üyesi 3"><h3>Skici 3</h3><p>Kayak</p></div>
-    <div class="card" style="--r:-3deg"><img src="https://i.pravatar.cc/400?img=44" alt="Ekip üyesi 4"><h3>Skici 4</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:7deg;--oy:70px;--ox:30px"><img src="https://i.pravatar.cc/400?img=33" alt="Ekip üyesi 3"><h3>Skici 3</h3><p>Kayak</p></div>
+    <div class="card" style="--r:-5deg;--oy:-50px;--ox:60px"><img src="https://i.pravatar.cc/400?img=44" alt="Ekip üyesi 4"><h3>Skici 4</h3><p>Snowboard</p></div>
   </div>
 </section>
 
 <section>
   <div class="tag">Ekip · 3</div>
   <div class="row">
-    <div class="card" style="--r:-2deg"><img src="https://i.pravatar.cc/400?img=59" alt="Ekip üyesi 5"><h3>Skici 5</h3><p>Kayak</p></div>
-    <div class="card" style="--r:4deg"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><p>Snowboard</p></div>
+    <div class="card" style="--r:-6deg;--oy:20px;--ox:-70px"><img src="https://i.pravatar.cc/400?img=59" alt="Ekip üyesi 5"><h3>Skici 5</h3><p>Kayak</p></div>
+    <div class="card" style="--r:10deg;--oy:-40px;--ox:20px"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><p>Snowboard</p></div>
   </div>
 </section>
 
@@ -98,16 +99,15 @@ function boarderSVG(board, jacket, helmet){
   </svg>`;
 }
 
-// 2 grup: solda kayakçılar, sağda snowboardcular
+// Karışık grup: her biri kendi rastgele rotasında
 const defs = [
-  {t:'ski',   c:['#e53e3e','#2d3748','#fff'],    lane:.08, dy:0,  ph:0},
-  {t:'ski',   c:['#38a169','#1a202c','#f6e05e'], lane:.19, dy:22, ph:0},
-  {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], lane:.30, dy:6,  ph:0},
-  {t:'board', c:['#ff8a00','#3182ce','#1a202c'], lane:.70, dy:6,  ph:Math.PI},
-  {t:'board', c:['#805ad5','#e53e3e','#fff'],    lane:.81, dy:22, ph:Math.PI},
-  {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], lane:.92, dy:0,  ph:Math.PI},
+  {t:'board', c:['#ff8a00','#3182ce','#1a202c'], base:.07, y0:.80, k:.10, A1:.05, f1:2.3, p1:0.4, A2:.025, f2:5.1, p2:2.0, D:.06},
+  {t:'ski',   c:['#e53e3e','#2d3748','#fff'],    base:.21, y0:.74, k:.02, A1:.04, f1:3.1, p1:1.9, A2:.03,  f2:6.7, p2:0.3, D:-.04},
+  {t:'ski',   c:['#38a169','#1a202c','#f6e05e'], base:.34, y0:.83, k:.13, A1:.06, f1:1.7, p1:3.0, A2:.02,  f2:4.3, p2:1.1, D:.08},
+  {t:'board', c:['#805ad5','#e53e3e','#fff'],    base:.63, y0:.76, k:.05, A1:.05, f1:2.8, p1:5.0, A2:.03,  f2:7.3, p2:4.2, D:-.09},
+  {t:'board', c:['#00b5d8','#d53f8c','#2d3748'], base:.78, y0:.84, k:.12, A1:.045,f1:3.6, p1:2.6, A2:.02,  f2:5.9, p2:3.3, D:.03},
+  {t:'ski',   c:['#d69e2e','#2c5282','#e53e3e'], base:.92, y0:.73, k:.07, A1:.04, f1:2.1, p1:0.9, A2:.035, f2:6.1, p2:5.5, D:-.07},
 ];
-const AMP=.045, FREQ=6;
 const layer = document.getElementById('riders');
 const riders = defs.map(d=>{
   const el = document.createElement('div');
@@ -120,12 +120,13 @@ const riders = defs.map(d=>{
 // ---------- Rota ----------
 // Dağın eteklerinden başlar; izler sayfaya (kara) yapışık kalır.
 let MAXS=1;
+const TAU=Math.PI*2;
 function pos(r,p){
-  const y0=H*0.78+r.dy, drift=H*0.07, a=p*FREQ*Math.PI*2+r.ph;
-  const x=W*(r.lane+AMP*(Math.sin(a)-Math.sin(r.ph)));
-  const y=y0+drift*p;                      // ekrandaki yeri
-  const dx=W*AMP*Math.cos(a)*FREQ*Math.PI*2;
-  const dy=drift+MAXS;                     // sayfa üzerindeki ilerleme
+  const a1=p*r.f1*TAU+r.p1, a2=p*r.f2*TAU+r.p2;
+  const x=W*(r.base + r.A1*(Math.sin(a1)-Math.sin(r.p1)) + r.A2*(Math.sin(a2)-Math.sin(r.p2)) + r.D*p);
+  const y=H*(r.y0 + r.k*p);                // ekrandaki yeri
+  const dx=W*(r.A1*Math.cos(a1)*r.f1*TAU + r.A2*Math.cos(a2)*r.f2*TAU + r.D);
+  const dy=H*r.k+MAXS;                     // sayfa üzerindeki ilerleme
   return {x,y,dx,dy};
 }
 
@@ -180,7 +181,7 @@ function frame(){
   for(const r of riders){
     const q=pos(r,prog), x=q.x, y=q.y;
     const ang = prog<0.002 ? 0 : -Math.atan2(q.dx, q.dy)*180/Math.PI;
-    const bob = Math.sin(t*2+r.lane*9)*1.5;
+    const bob = Math.sin(t*2+r.base*9)*1.5;
     r.el.style.transform = `translate(${x}px,${y+bob}px) rotate(${ang}deg)`;
     if(speed>0.0006 && Math.random()<0.9){
       for(let k=0;k<2;k++) spray.push({x:x+(Math.random()-.5)*20,y:y+14+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.2-0.3,life:1,r:Math.random()*3+1.5});
