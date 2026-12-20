@@ -93,14 +93,6 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .dprev button{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#17325c;color:#fff;font:inherit;font-weight:900;font-size:18px;line-height:1;cursor:pointer}
 .nimg{display:block;margin-top:10px;border-radius:10px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 12px rgba(10,30,70,.15)}
 .nimg img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
-.prow img{display:block;margin-top:8px;max-width:220px;max-height:220px;border-radius:10px;object-fit:cover}
-.pend{position:relative;z-index:3;width:min(1100px,100%);margin-top:30px;background:#fff;border:2px dashed #2b6cb0;border-radius:18px;padding:16px 18px}
-.pend h3{font-size:1.1rem;font-weight:900;margin-bottom:10px}
-.prow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid #e1ecf8}
-.prow p{margin-top:2px;opacity:.85;word-break:break-word}
-.prow .acts{display:flex;gap:8px;flex-shrink:0}
-.prow button{font:inherit;font-weight:900;font-size:14px;border-radius:999px;padding:8px 14px;cursor:pointer;border:2px solid #17325c;background:#fff;color:#17325c}
-.prow button.yes{background:#2f855a;border-color:#2f855a;color:#fff}
 .notes{position:relative;z-index:3;width:min(1100px,100%);margin-top:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .note{position:relative;background:#fffbe6;border-radius:6px 6px 14px 14px;padding:16px 16px 14px;box-shadow:0 12px 26px rgba(10,30,70,.18);transform:rotate(var(--r,0deg));animation:pop .5s cubic-bezier(.2,.9,.25,1.3) both}
 .note:nth-child(3n+2){background:#e9f6ff}.note:nth-child(3n){background:#eefbea}
@@ -157,7 +149,6 @@ footer p{margin-top:8px;opacity:.7}
     <div class="drow"><small id="dcount">0 / 400</small><button class="dbtn" id="dsend" type="submit">Deftere yaz ✍️</button></div>
     <div class="dmsg" id="dmsg"></div>
   </form>
-  <div class="pend" id="pend" hidden></div>
   <div class="notes" id="notes"><div class="empty">Defter yükleniyor… ❄️</div></div>
 </section>
 
@@ -431,35 +422,12 @@ document.getElementById('dform').addEventListener('submit',async e=>{
     if(!r.ok){dmsg.className='dmsg err';dmsg.textContent=j.error||'Bir sorun oldu.';}
     else{lastSend=Date.now();try{localStorage.setItem('skName',dname.value);}catch(_){}
       dtext.value='';dcount.textContent='0 / 400';dmsg.className='dmsg ok';clearFoto();dmsg.textContent='Notun onaya gitti! Yeti okuyup onaylayınca defterde görünecek 👀';
-      if(ADMIN)loadPending();}
+}
   }catch(_){dmsg.className='dmsg err';dmsg.textContent='Bağlantı sorunu, tekrar dene.';}
   try{window.turnstile&&turnstile.reset('#dts');}catch(_){}
   dsend.disabled=false;
 });
-const pend=document.getElementById('pend');
-async function loadPending(){
-  if(!ADMIN)return;
-  try{const r=await fetch('/api/yorumlar?bekleyen=1',{headers:{'x-admin-key':ADMIN}});
-    if(!r.ok){pend.hidden=false;pend.textContent='Onay paneli açılamadı (yönetici anahtarı yanlış ya da eklenmemiş).';return;}
-    const j=await r.json();pend.hidden=false;pend.innerHTML='';
-    const h=document.createElement('h3');h.textContent='Onay bekleyen notlar ('+j.items.length+')';pend.appendChild(h);
-    if(!j.items.length){const p=document.createElement('p');p.textContent='Bekleyen not yok.';pend.appendChild(p);return;}
-    j.items.forEach(it=>{
-      const row=document.createElement('div');row.className='prow';
-      const t=document.createElement('div');const b=document.createElement('b');b.textContent=it.emoji+' '+it.name+' · '+ago(it.t);
-      const p=document.createElement('p');p.textContent=it.msg;t.append(b,p);
-      if(it.f){const im=document.createElement('img');im.alt='Nottaki fotoğraf';t.appendChild(im);
-        fetch('/api/foto?id='+it.id,{headers:{'x-admin-key':ADMIN}}).then(r=>r.ok?r.blob():null).then(bl=>{if(bl)im.src=URL.createObjectURL(bl);});}
-      const acts=document.createElement('div');acts.className='acts';
-      const ok=document.createElement('button');ok.className='yes';ok.textContent='Onayla';
-      ok.onclick=async()=>{const r=await fetch('/api/yorumlar?id='+it.id,{method:'PATCH',headers:{'x-admin-key':ADMIN}});if(r.ok){row.remove();loadNotes();}else alert('Onaylanamadı.');};
-      const no=document.createElement('button');no.textContent='Sil';
-      no.onclick=async()=>{if(!confirm('Bu not silinsin mi?'))return;const r=await fetch('/api/yorumlar?id='+it.id,{method:'DELETE',headers:{'x-admin-key':ADMIN}});if(r.ok)row.remove();else alert('Silinemedi.');};
-      acts.append(ok,no);row.append(t,acts);pend.appendChild(row);
-    });
-  }catch(e){}
-}
-loadNotes();loadPending();
+loadNotes();
 
 requestAnimationFrame(frame);
 </script>
