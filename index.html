@@ -71,6 +71,31 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .head small{display:block;font-weight:800;letter-spacing:.25em;text-transform:uppercase;font-size:.78rem;opacity:.6}
 .head h2{font-size:clamp(1.5rem,4.5vw,2.4rem);font-weight:900;margin-top:4px}
 @media(max-width:700px){.card{margin:var(--oy,0) 0 0 0}.head{position:relative;top:0;margin-bottom:30px}section{flex-direction:column}#score{font-size:12px;padding:6px 10px}}
+.defter{flex-direction:column;justify-content:flex-start;padding-top:110px;cursor:default}
+.dform{position:relative;z-index:3;width:min(560px,100%);background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(10,30,70,.25);border:2px solid #17325c}
+.dform input,.dform textarea{width:100%;font:inherit;font-size:16px;color:#17325c;border:2px solid #cfe0f5;border-radius:12px;padding:10px 12px;background:#f7fbff;outline:none}
+.dform input:focus,.dform textarea:focus{border-color:#2b6cb0;background:#fff}
+.dform textarea{min-height:96px;resize:vertical;margin-top:10px}
+.emos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.emos button{font-size:22px;width:46px;height:46px;border-radius:12px;border:2px solid #cfe0f5;background:#f7fbff;cursor:pointer}
+.emos button.on{border-color:#2b6cb0;background:#dff1ff;transform:scale(1.08)}
+.drow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.drow small{opacity:.6;font-weight:700}
+.dbtn{font:inherit;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#2b6cb0,#17325c);border:0;border-radius:999px;padding:12px 22px;cursor:pointer;box-shadow:0 8px 18px rgba(23,50,92,.35)}
+.dbtn:disabled{opacity:.5}
+.dmsg{margin-top:10px;font-weight:800;min-height:1.2em}
+.dmsg.err{color:#d64545}.dmsg.ok{color:#2f855a}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.notes{position:relative;z-index:3;width:min(1100px,100%);margin-top:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.note{position:relative;background:#fffbe6;border-radius:6px 6px 14px 14px;padding:16px 16px 14px;box-shadow:0 12px 26px rgba(10,30,70,.18);transform:rotate(var(--r,0deg));animation:pop .5s cubic-bezier(.2,.9,.25,1.3) both}
+.note:nth-child(3n+2){background:#e9f6ff}.note:nth-child(3n){background:#eefbea}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.9) rotate(var(--r,0deg))}}
+.note .who{font-weight:900;font-size:1rem;display:flex;gap:6px;align-items:center}
+.note .who span{font-size:1.3rem}
+.note p{margin-top:6px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+.note time{display:block;margin-top:8px;font-size:.78rem;font-weight:700;opacity:.5}
+.note .del{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;font-weight:800;opacity:.6;padding:20px}
 footer{text-align:center;padding:70px 20px 140px;font-weight:700;position:relative;z-index:3}
 footer h3{font-size:1.6rem;font-weight:900}
 footer p{margin-top:8px;opacity:.7}
@@ -121,6 +146,19 @@ footer p{margin-top:8px;opacity:.7}
     <div class="card" style="--r:-6deg;--oy:30px;--ox:-70px"><img src="https://i.pravatar.cc/400?img=59" alt="Ekip üyesi 5"><h3>Skici 5</h3><span class="role">⛷️ Kayak</span><p>Yetiyle arkadaş olduğunu iddia ediyor. Yeti bu konuda yorum yapmadı.</p><div class="stat">Yetiyle selfie: 1 (bulanık)</div></div>
     <div class="card" style="--r:10deg;--oy:-30px;--ox:20px"><img src="https://i.pravatar.cc/400?img=25" alt="Ekip üyesi 6"><h3>Skici 6</h3><span class="role">🏂 Snowboard</span><p>Ekibin sıcak çikolata sorumlusu. Pistte değil, kulübede bulunur.</p><div class="stat">İçilen sıcak çikolata: ∞</div></div>
   </div>
+</section>
+
+<section class="defter" id="defter">
+  <div class="head"><small>Pist Defteri</small><h2>Yetiye bir not bırak 📝</h2></div>
+  <form class="dform" id="dform" autocomplete="off">
+    <input id="dname" maxlength="30" placeholder="Adın (yeti merak ediyor)">
+    <input class="hp" id="dweb" tabindex="-1" aria-hidden="true" placeholder="website">
+    <div class="emos" id="emos"></div>
+    <textarea id="dtext" maxlength="400" placeholder="Pistten bir anı, yetiye bir mesaj ya da kayakçılara bir tavsiye…"></textarea>
+    <div class="drow"><small id="dcount">0 / 400</small><button class="dbtn" id="dsend" type="submit">Deftere yaz ✍️</button></div>
+    <div class="dmsg" id="dmsg"></div>
+  </form>
+  <div class="notes" id="notes"><div class="empty">Defter yükleniyor… ❄️</div></div>
 </section>
 
 <footer>
@@ -215,7 +253,7 @@ function frame(now){
   const s=SC(), sY=scrollY, bot=maxY();
   layers.forEach(l=>l.style.transform=`translateY(${sY*parseFloat(l.dataset.sp)}px)`);
   const dS=sY-lastSY; lastSY=sY;
-  if(dS){for(const r of riders)for(const t of r.trail)for(const q of t)q[1]-=dS; for(const p of yeti.prints)p.y-=dS;}
+  if(dS){for(const r of riders){for(const t of r.trail)for(const q of t)q[1]-=dS; if(r.trail[r.trail.length-1].length)r.trail.push([]);} for(const p of yeti.prints)p.y-=dS;}
 
   // ---- yeti: en yakın kayakçıyı kovalar ----
   let target=null,best=1e9;
@@ -257,7 +295,7 @@ function frame(now){
     const tr=r.trail[r.trail.length-1], lp=tr[tr.length-1];
     if(!lp||Math.hypot(lp[0]-r.x,lp[1]-r.y)>5)tr.push([r.x,r.y,now]);
     for(const t of r.trail)while(t.length&&now-t[0][2]>TRAIL)t.shift();
-    while(r.trail.length>1&&!r.trail[0].length)r.trail.shift();
+    if(r.trail.length>1)r.trail=r.trail.filter((t,i)=>t.length||i===r.trail.length-1);
     if(sp>2.6*s && Math.random()<.5) spray.push({x:r.x-r.vx*6,y:r.y-r.vy*6,vx:rnd(-.8,.8),vy:rnd(-1,-.2),life:1,r:rnd(1.5,4)});
     if(d<46*s && r.safe<now && yeti.dizzy<now){
       r.state='caught';r.back=now+1300;r.el.classList.add('caught');score.y++;upd();
@@ -312,7 +350,7 @@ function frame(now){
 // iPhone dahil her cihazda çalışsın: kısa dokunuş/tık = atış, kaydırma = atış yok
 let down=null;
 function throwAt(x,y){const el=document.createElement('div');el.className='ball';fx.appendChild(el);balls.push({el,sx:W/2,sy:H+20,tx:x,ty:y,t0:performance.now()});}
-addEventListener('pointerdown',e=>{down=e.target.closest('.card')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
 addEventListener('pointerup',e=>{
   if(!down)return; const d=down; down=null;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12 && performance.now()-d.t<600) throwAt(e.clientX,e.clientY);
@@ -331,6 +369,49 @@ function hit(x,y){
 // ================== FOTOĞRAFLAR ==================
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'),i*250));}),{threshold:.3});
 document.querySelectorAll('section .row').forEach(r=>io.observe(r));
+
+// ================== PİST DEFTERİ ==================
+const EMO=['⛷️','🏂','❄️','🦍','☕','🔥']; let emo=EMO[0];
+const emos=document.getElementById('emos'), notes=document.getElementById('notes'), dmsg=document.getElementById('dmsg');
+const dname=document.getElementById('dname'), dtext=document.getElementById('dtext'), dsend=document.getElementById('dsend'), dcount=document.getElementById('dcount');
+EMO.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;if(e===emo)b.classList.add('on');
+  b.onclick=()=>{emo=e;emos.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};emos.appendChild(b);});
+dtext.addEventListener('input',()=>dcount.textContent=dtext.value.length+' / 400');
+let ADMIN=''; try{const q=new URLSearchParams(location.search).get('yonetim'); if(q)localStorage.setItem('skAdmin',q); ADMIN=localStorage.getItem('skAdmin')||'';}catch(e){}
+try{dname.value=localStorage.getItem('skName')||'';}catch(e){}
+function ago(t){const d=(Date.now()-t)/1000;if(d<60)return'az önce';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' saat önce';if(d<604800)return Math.floor(d/86400)+' gün önce';return new Date(t).toLocaleDateString('tr-TR');}
+function noteEl(it,i){
+  const n=document.createElement('div');n.className='note';n.style.setProperty('--r',((i*37)%7-3)+'deg');
+  const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.textContent=it.emoji;w.append(e,document.createTextNode(it.name));
+  const p=document.createElement('p');p.textContent=it.msg; const tm=document.createElement('time');tm.textContent=ago(it.t);
+  n.append(w,p,tm);
+  if(ADMIN){const x=document.createElement('button');x.className='del';x.title='Sil';x.textContent='🗑️';x.onclick=async()=>{
+    if(!confirm('Bu yorum silinsin mi?'))return;
+    const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});
+    if(r.ok)n.remove();else alert('Silinemedi (anahtar yanlış olabilir).');};n.appendChild(x);}
+  return n;
+}
+async function loadNotes(){
+  try{const r=await fetch('/api/yorumlar');const j=await r.json();notes.innerHTML='';
+    if(!j.items||!j.items.length){notes.innerHTML='<div class="empty">Defter boş. İlk notu sen yaz, yeti çok sevinir 🦍</div>';return;}
+    j.items.forEach((it,i)=>notes.appendChild(noteEl(it,i)));
+  }catch(e){notes.innerHTML='<div class="empty">Defter şu an açılamadı, biraz sonra tekrar dene.</div>';}
+}
+let lastSend=0;
+document.getElementById('dform').addEventListener('submit',async e=>{
+  e.preventDefault(); dmsg.className='dmsg';
+  if(Date.now()-lastSend<30000){dmsg.className='dmsg err';dmsg.textContent='Yavaş ol şampiyon, 30 saniyede bir not 😅';return;}
+  dsend.disabled=true; dmsg.textContent='Yazılıyor…';
+  try{const r=await fetch('/api/yorumlar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:dname.value,msg:dtext.value,emoji:emo,website:document.getElementById('dweb').value})});
+    const j=await r.json();
+    if(!r.ok){dmsg.className='dmsg err';dmsg.textContent=j.error||'Bir sorun oldu.';}
+    else{lastSend=Date.now();try{localStorage.setItem('skName',dname.value);}catch(_){}
+      dtext.value='';dcount.textContent='0 / 400';dmsg.className='dmsg ok';dmsg.textContent='Deftere yazıldı! Yeti okuyor… 👀';
+      const em=notes.querySelector('.empty');if(em)em.remove();notes.prepend(noteEl(j.item,0));}
+  }catch(_){dmsg.className='dmsg err';dmsg.textContent='Bağlantı sorunu, tekrar dene.';}
+  dsend.disabled=false;
+});
+loadNotes();
 
 requestAnimationFrame(frame);
 </script>
