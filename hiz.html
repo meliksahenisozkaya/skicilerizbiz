@@ -62,14 +62,39 @@ header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;disp
 .prompt h2{font-size:1.15rem;font-weight:900}
 .prompt p{margin-top:8px;line-height:1.45;color:#cfe6ff}
 .prompt ul{margin:10px 0 0 18px;line-height:1.6;color:#cfe6ff}
+header nav{display:flex;gap:14px;align-items:center;flex-shrink:0}
+header a{white-space:nowrap}
+@media(max-width:420px){header h1{font-size:1.1rem}}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(160,200,255,.22);border-radius:16px;padding:10px 14px;font-weight:700;font-size:.92rem}
+.acc b{font-weight:900}
+.acc button{white-space:nowrap;font:inherit;font-weight:800;color:#7fd3ff;background:none;border:0;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline}
+.yer{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;font-weight:800;font-size:.9rem;color:#ffcf5a;min-height:1.3em}
+.yer svg{width:16px;height:16px;flex-shrink:0}
+.yer.yok{color:#9fc4ec}
+.mini b small{display:inline;font-size:.7em;color:#9fc4ec;text-transform:none;letter-spacing:0}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{font:inherit;font-weight:800;font-size:.85rem;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(160,200,255,.35);background:transparent;color:#cfe6ff;cursor:pointer}
+.tabs button.on{background:#7fd3ff;border-color:#7fd3ff;color:#0d1a38}
+.map{height:300px;border-radius:14px;overflow:hidden;margin-top:14px;background:#16284d}
+.res .grid.g3{grid-template-columns:1fr 1fr}
+.savebox{margin-top:16px;background:rgba(255,207,90,.1);border:1px solid rgba(255,207,90,.45);border-radius:16px;padding:14px}
+.savebox h3{font-size:1.05rem;font-weight:900}
+.savebox p{font-size:.86rem;line-height:1.45;color:#cfe6ff;margin-top:6px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:#3ccf7a;flex-shrink:0}
+.savebox .row{margin-top:12px;justify-content:flex-start}
+.savebox a{color:#7fd3ff;font-weight:900}
+.btn.gold{background:linear-gradient(180deg,#ffb347,#f07a1a);border-color:#f07a1a;color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Skicileriz <span>Biz</span> · Hız Ölçer</h1>
-    <a href="/">← Site</a>
+    <nav><a href="/skor">Skor</a><a href="/">← Site</a></nav>
   </header>
+
+  <div class="acc"><span id="accTxt">Skor tablosuna girmek için üye ol.</span><button id="accBtn" type="button">Giriş yap</button></div>
 
   <!-- Ana ekrana ekleme daveti -->
   <section class="card inst" id="inst" hidden>
@@ -87,9 +112,10 @@ header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;disp
   <!-- Konum izni öncesi açıklama -->
   <section class="card prompt" id="pre" hidden>
     <h2>Konumuna erişmemiz gerekiyor</h2>
-    <p>Hızını telefonunun GPS'i ölçer. "Başlat"a basınca telefon konum izni soracak, <b>izin ver</b>.</p>
+    <p>Hızını, yüksekliğini ve rotanı telefonunun GPS'i ölçer. "Başlat"a basınca telefon konum izni soracak, <b>izin ver</b>.</p>
     <ul>
-      <li>Konumun hiçbir yere gönderilmez, sadece bu telefonda kalır.</li>
+      <li>Kayıt, sen "Skor tablosuna kaydet" demedikçe yalnızca bu telefonda kalır.</li>
+      <li>Kaydedersen kayak merkezindeki rotan skor tablosunda herkese görünür. Merkez dışındaki rotalar gizli kalır.</li>
       <li>Kayıt sırasında ekranı açık tut; telefon kilitlenirse ölçüm durabilir.</li>
     </ul>
     <div class="row"><button class="btn pri" id="preOk" type="button">Anladım, başlat</button><button class="btn" id="preNo" type="button">Vazgeç</button></div>
@@ -103,10 +129,14 @@ header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;disp
       <div class="u">km/sa</div>
     </div>
     <div class="status" id="status" role="status"><span class="dot" id="dot"></span><span id="stTxt">Hazır. Başlat'a bas, kaymaya başla.</span></div>
+    <div class="yer yok" id="yer" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="yerTxt"></span></div>
     <div class="mini">
       <div><small>Süre</small><b id="mT">0:00</b></div>
-      <div><small>Maks</small><b id="mMax">0</b></div>
+      <div><small>Maks hız</small><b id="mMax">0</b></div>
       <div><small>Mesafe</small><b id="mD">0 m</b></div>
+      <div><small>Yükseklik</small><b id="mAlt">–</b></div>
+      <div><small>Toplam iniş</small><b id="mInis">0 m</b></div>
+      <div><small>Maks eğim</small><b id="mEgim">0°</b></div>
     </div>
     <canvas class="chart" id="liveChart" width="1000" height="360" aria-label="Kayıt boyunca hız grafiği" role="img" hidden></canvas>
     <div class="row">
@@ -119,22 +149,38 @@ header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;disp
   <!-- Sonuç -->
   <section class="card res" id="res" hidden>
     <h2>Pist raporun</h2>
+    <div class="yer" id="rYer" style="justify-content:flex-start" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="rYerTxt"></span></div>
     <div class="big"><b id="rMax">0</b><span>km/sa maks hız</span></div>
-    <canvas class="chart" id="resChart" width="1000" height="420" role="img" aria-label="Hız grafiği"></canvas>
+    <div class="tabs" role="tablist"><button type="button" class="on" id="tHiz">Hız</button><button type="button" id="tAlt">Yükseklik</button><button type="button" id="tMap">Rota</button></div>
+    <canvas class="chart" id="resChart" width="1000" height="420" role="img" aria-label="Grafik"></canvas>
+    <div class="map" id="map" hidden></div>
     <div class="grid">
       <div><small>Ortalama hız</small><b id="rAvg">0 km/sa</b></div>
       <div><small>Mesafe</small><b id="rD">0 m</b></div>
       <div><small>Süre</small><b id="rT">0:00</b></div>
-      <div><small>İrtifa farkı</small><b id="rAlt">–</b></div>
+      <div><small>Toplam iniş</small><b id="rInis">–</b></div>
+      <div><small>Maks eğim</small><b id="rEgim">–</b></div>
+      <div><small>İniş sayısı</small><b id="rSay">0</b></div>
+      <div style="grid-column:1/-1"><small>Yükseklik (en düşük – en yüksek)</small><b id="rAlt">–</b></div>
     </div>
+
+    <div class="savebox" id="savebox">
+      <h3>Skor tablosuna kaydet</h3>
+      <p id="saveInfo"></p>
+      <label class="chk" id="onerW"><input type="checkbox" id="oner"><span>Bu pisti öneriyorum</span></label>
+      <div class="row"><button class="btn gold" id="saveBtn" type="button">Skor tablosuna kaydet</button></div>
+      <div class="msg" id="saveMsg" style="text-align:left"></div>
+    </div>
+
     <div class="row">
       <button class="btn pri" id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>PNG indir (9:16)</button>
       <button class="btn" id="again" type="button">Yeni kayıt</button>
     </div>
-    <p class="note">Bu rapor kaydedilmez; sayfayı kapatınca silinir. Saklamak için PNG olarak indir.</p>
+    <p class="note">Kaydetmezsen bu rapor sayfayı kapatınca silinir. Saklamak için skor tablosuna kaydet ya da PNG olarak indir.</p>
   </section>
 </div>
 
+<script src="/uye.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -143,6 +189,20 @@ const fmt=(n,d=1)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,max
 const dur=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
 const dist=m=>m<1000?Math.round(m)+' m':fmt(m/1000,2)+' km';
 function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;const s=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+
+// ---------- üyelik ----------
+Uye.degisti(o=>{
+  $('accTxt').innerHTML='';
+  if(o){const b=document.createElement('b');b.textContent=o.ad;$('accTxt').append('Merhaba ',b);$('accBtn').textContent='Çıkış';}
+  else{$('accTxt').textContent='Skor tablosuna girmek için üye ol.';$('accBtn').textContent='Giriş yap';}
+});
+$('accBtn').onclick=()=>{Uye.ben?Uye.cik():Uye.ac();};
+
+// ---------- kayak merkezleri ----------
+let MERKEZ=[];
+Uye.api('/api/merkezler').then(j=>{MERKEZ=j.items||[];}).catch(()=>{});
+function merkezBul(lat,lon){let en=null,enD=1e9;for(const m of MERKEZ){const d=hav({lat,lon},m)/1000;if(d<=m.r&&d<enD){en=m;enD=d;}}return en;}
+function yerGoster(el,txt,m){el.hidden=false;el.classList.toggle('yok',!m);txt.textContent=m?m.ad+' · '+m.il:'Kayak merkezi dışındasın';}
 
 // ---------- ana ekrana ekleme ----------
 let deferred=null;
@@ -157,7 +217,7 @@ addEventListener('appinstalled',()=>{$('inst').hidden=true;});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 
 // ---------- kayıt ----------
-let S=null, watch=null, wake=null, tick=null;
+let S=null, watch=null, wake=null, tick=null, saved=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
 function status(cls,txt){$('dot').className='dot '+cls;$('stTxt').textContent=txt;}
@@ -168,8 +228,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function begin(resume){
   if(!('geolocation' in navigator)){msg('Bu tarayıcı konum desteklemiyor.');return;}
-  if(!resume)S={start:Date.now(),end:0,running:true,pts:[],max:0,dist:0,last:null,raw:[]};
-  S.running=true;save();
+  if(!resume)S={start:Date.now(),end:0,running:true,pts:[],max:0,dist:0,last:null,raw:[],trk:[],
+    altS:null,ref:null,inis:0,up:0,runDrop:0,say:0,minalt:null,maxalt:null,egim:0,anc:null,merkez:null};
+  S.running=true;saved=false;save();
   $('start').hidden=true;$('stop').hidden=false;$('res').hidden=true;$('liveChart').hidden=false;msg('');
   status('','GPS aranıyor… açık alanda daha hızlı bulur.');
   lockScreen();
@@ -179,6 +240,17 @@ function begin(resume){
 function onErr(e){
   if(e.code===1){finishUI(true);msg('Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verip tekrar dene.');status('','İzin yok');}
   else status('weak','GPS sinyali zayıf, açık alana çık…');
+}
+// yükseklik: yumuşat, toplam inişi/iniş sayısını/eğimi hesapla
+function altIsle(pt,alt,v){
+  const a=S.altS==null?alt:S.altS+.35*(alt-S.altS);S.altS=a;
+  S.minalt=S.minalt==null?a:Math.min(S.minalt,a);S.maxalt=S.maxalt==null?a:Math.max(S.maxalt,a);
+  if(S.ref==null)S.ref=a;
+  if(a<S.ref-3){const d=S.ref-a;S.inis+=d;S.runDrop+=d;S.ref=a;S.up=0;}
+  else if(a>S.ref+3){S.up+=a-S.ref;S.ref=a;if(S.up>=20){if(S.runDrop>=30)S.say++;S.runDrop=0;}}
+  if(!S.anc)S.anc={lat:pt.lat,lon:pt.lon,a};
+  else{const dH=hav(S.anc,pt);if(dH>=40){const dA=S.anc.a-a;if(dA>0&&v>5){const deg=Math.atan(dA/dH)*180/Math.PI;if(deg<=60&&deg>S.egim)S.egim=deg;}S.anc={lat:pt.lat,lon:pt.lon,a};}}
+  return a;
 }
 function onPos(p){
   if(!S||!S.running)return;
@@ -197,9 +269,16 @@ function onPos(p){
   S.raw.push(v);if(S.raw.length>3)S.raw.shift();
   const med=[...S.raw].sort((a,b)=>a-b)[Math.floor(S.raw.length/2)];
   if(med>S.max)S.max=med;
-  S.pts.push({t:t-S.start,v:Math.round(med*10)/10,alt:c.altitude==null?null:Math.round(c.altitude)});
+  let a=null;
+  if(c.altitude!=null&&!isNaN(c.altitude)&&(c.altitudeAccuracy==null||c.altitudeAccuracy<=30))a=altIsle(pt,c.altitude,med);
+  S.pts.push({t:t-S.start,v:Math.round(med*10)/10,alt:a==null?null:Math.round(a)});
   if(S.pts.length>20000)S.pts.splice(0,S.pts.length-20000);
+  // rota: en az 10 m ilerleyince nokta ekle
+  const lt=S.trk[S.trk.length-1];
+  if(!lt||hav({lat:lt[0],lon:lt[1]},pt)>=10){S.trk.push([Math.round(pt.lat*1e5)/1e5,Math.round(pt.lon*1e5)/1e5]);if(S.trk.length>3000)S.trk=S.trk.filter((_,i)=>i%2===0);}
+  if(MERKEZ.length&&(S.merkez===null||S.pts.length%30===0)){const m=merkezBul(pt.lat,pt.lon);S.merkez=m?m.id:'';yerGoster($('yer'),$('yerTxt'),m);}
   $('spd').textContent=Math.round(med);$('mMax').textContent=Math.round(S.max);$('mD').textContent=dist(S.dist);
+  $('mAlt').textContent=a==null?'–':Math.round(a)+' m';$('mInis').textContent=Math.round(S.inis)+' m';$('mEgim').textContent=Math.round(S.egim)+'°';
   status('rec','Kayıt sürüyor · GPS ±'+Math.round(acc)+' m');
   save();
 }
@@ -209,48 +288,82 @@ function finishUI(silent){
   $('start').hidden=false;$('stop').hidden=true;
 }
 function stop(){
-  if(!S)return;S.running=false;S.end=Date.now();save();finishUI();
+  if(!S)return;S.running=false;S.end=Date.now();if(S.runDrop>=30){S.say++;S.runDrop=0;}save();finishUI();
   $('spd').textContent='0';status('','Kayıt bitti.');showResult();
-  try{localStorage.removeItem(KEY);}catch(e){} // kalıcı kayıt yok
+  try{localStorage.removeItem(KEY);}catch(e){} // telefonda kalıcı kayıt yok
 }
 function stats(){
   const pts=S.pts,mv=pts.filter(p=>p.v>2);
   const avg=mv.length?mv.reduce((a,p)=>a+p.v,0)/mv.length:0;
-  const alts=pts.map(p=>p.alt).filter(a=>a!=null);
-  const altD=alts.length>1?Math.max(...alts)-Math.min(...alts):null;
-  return {max:S.max,avg,dist:S.dist,time:(S.end||Date.now())-S.start,altD};
+  return {max:S.max,avg,dist:S.dist,time:(S.end||Date.now())-S.start,inis:S.inis||0,egim:S.egim||0,say:S.say||0,minalt:S.minalt,maxalt:S.maxalt,
+    merkez:MERKEZ.find(m=>m.id===S.merkez)||null};
 }
+let sekme='hiz';
+function sekmeSec(s){
+  sekme=s;$('tHiz').classList.toggle('on',s==='hiz');$('tAlt').classList.toggle('on',s==='alt');$('tMap').classList.toggle('on',s==='map');
+  $('resChart').hidden=s==='map';$('map').hidden=s!=='map';
+  if(s==='hiz')drawChart($('resChart'),S.pts,true);
+  else if(s==='alt')drawChart($('resChart'),S.pts.filter(p=>p.alt!=null),true,{key:'alt',unit:' m'});
+  else Uye.harita($('map'),S.trk||[]);
+}
+$('tHiz').onclick=()=>sekmeSec('hiz');$('tAlt').onclick=()=>sekmeSec('alt');$('tMap').onclick=()=>sekmeSec('map');
 function showResult(){
   const st=stats();
   $('rMax').textContent=fmt(st.max);$('rAvg').textContent=fmt(st.avg)+' km/sa';$('rD').textContent=dist(st.dist);
-  $('rT').textContent=dur(st.time);$('rAlt').textContent=st.altD==null?'–':Math.round(st.altD)+' m';
+  $('rT').textContent=dur(st.time);$('rInis').textContent=st.minalt==null?'–':Math.round(st.inis)+' m';
+  $('rEgim').textContent=st.minalt==null?'–':Math.round(st.egim)+'°';$('rSay').textContent=st.say;
+  $('rAlt').textContent=st.minalt==null?'–':Math.round(st.minalt)+' – '+Math.round(st.maxalt)+' m';
+  if(MERKEZ.length&&S.trk&&S.trk.length)yerGoster($('rYer'),$('rYerTxt'),st.merkez);
   $('res').hidden=false;$('liveChart').hidden=true;
-  drawChart($('resChart'),S.pts,true);
+  $('saveInfo').textContent=st.merkez?st.merkez.ad+' skor tablosuna girer. Rotan ve görünen adın herkese açık olur.'
+    :'Kayak merkezi dışında olduğun için bu kayıt sıralamaya girmez; yalnızca "Kayıtlarım"da görünür ve rotası gizli kalır.';
+  $('onerW').hidden=!st.merkez;$('oner').checked=false;$('saveBtn').disabled=false;$('saveBtn').hidden=false;$('saveMsg').textContent='';
+  sekmeSec('hiz');
   $('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 
+// ---------- skor tablosuna kaydet ----------
+async function buluta(){
+  if(!S||saved)return;
+  if(!Uye.ben){Uye.ac(()=>buluta());return;}
+  const st=stats(),trk=S.trk||[],adim=Math.max(1,Math.ceil(trk.length/400));
+  const rota=trk.filter((_,i)=>i%adim===0||i===trk.length-1);
+  $('saveBtn').disabled=true;$('saveMsg').style.color='#cfe6ff';$('saveMsg').textContent='Kaydediliyor…';
+  try{
+    const j=await Uye.api('/api/kayit',{body:{t:S.start,sure:Math.round(st.time/1000),maxhiz:st.max,orthiz:st.avg,mesafe:st.dist,inis:st.inis,
+      maxalt:st.maxalt,minalt:st.minalt,egim:st.egim,inissay:st.say,oner:$('oner').checked,rota}});
+    saved=true;$('saveBtn').hidden=true;$('onerW').hidden=true;
+    const m=$('saveMsg');m.style.color='#3ccf7a';m.textContent=j.merkez?'Kaydedildi! '+j.merkezAd+' sıralamasına girdin. ':'Kaydedildi (merkez dışı, gizli). ';
+    const a=document.createElement('a');a.href='/skor';a.textContent='Skor tablosunu gör';m.appendChild(a);
+  }catch(e){$('saveBtn').disabled=false;$('saveMsg').style.color='#ffcf5a';$('saveMsg').textContent=e.message;}
+}
+$('saveBtn').onclick=buluta;
+
 // ---------- grafik ----------
 function drawChart(cv,pts,final,o={}){
-  const x=cv.getContext('2d'),W=o.w||cv.width,H=o.h||cv.height,ox=o.x||0,oy=o.y||0;
+  const x=cv.getContext('2d'),W=o.w||cv.width,H=o.h||cv.height,ox=o.x||0,oy=o.y||0,K=o.key||'v',U=o.unit||' km/sa';
   const L=70,R=24,T=28,B=50,pw=W-L-R,ph=H-T-B;
   if(!o.keep){x.clearRect(ox,oy,W,H);}
   x.save();x.translate(ox,oy);
   const tmax=Math.max(60000,pts.length?pts[pts.length-1].t:0);
-  const vmax=Math.max(20,Math.ceil((Math.max(0,...pts.map(p=>p.v))+5)/20)*20);
+  const vals=pts.map(p=>p[K]);
+  let vmin=0,vmax=Math.max(20,Math.ceil((Math.max(0,...vals)+5)/20)*20);
+  if(K==='alt'&&vals.length){const lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max(10,(hi-lo)*.15);vmin=Math.floor((lo-pad)/10)*10;vmax=Math.ceil((hi+pad)/10)*10;}
+  const Y=v=>T+ph-ph*(Math.min(Math.max(v,vmin),vmax)-vmin)/(vmax-vmin);
   x.font='700 22px system-ui,sans-serif';x.fillStyle=o.axis||'#9fc4ec';x.strokeStyle=o.grid||'rgba(160,200,255,.18)';x.lineWidth=1.5;
-  for(let i=0;i<=4;i++){const yv=vmax*i/4,y=T+ph-ph*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(Math.round(yv),L-12,y);}
+  for(let i=0;i<=4;i++){const yv=vmin+(vmax-vmin)*i/4,y=T+ph-ph*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(L+pw,y);x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(Math.round(yv),L-12,y);}
   const step=tmax<=5*60000?60000:tmax<=20*60000?5*60000:15*60000;
   x.textAlign='center';x.textBaseline='top';
   for(let t=0;t<=tmax+1;t+=step){const X=L+pw*t/tmax;x.fillText(Math.round(t/60000)+' dk',X,T+ph+12);}
   if(pts.length>1){
-    const P=pts.map(p=>[L+pw*p.t/tmax,T+ph-ph*Math.min(p.v,vmax)/vmax]);
+    const P=pts.map(p=>[L+pw*p.t/tmax,Y(p[K])]);
     const g=x.createLinearGradient(0,T,0,T+ph);g.addColorStop(0,o.fillTop||'rgba(127,211,255,.55)');g.addColorStop(1,'rgba(127,211,255,0)');
     x.beginPath();x.moveTo(P[0][0],T+ph);P.forEach(q=>x.lineTo(q[0],q[1]));x.lineTo(P[P.length-1][0],T+ph);x.closePath();x.fillStyle=g;x.fill();
     x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.strokeStyle=o.line||'#7fd3ff';x.lineWidth=o.lw||4;x.lineJoin='round';x.stroke();
-    if(final){let mi=0;pts.forEach((p,i)=>{if(p.v>pts[mi].v)mi=i;});const q=P[mi];
+    if(final){let mi=0;pts.forEach((p,i)=>{if(p[K]>pts[mi][K])mi=i;});const q=P[mi];
       x.fillStyle='#ffcf5a';x.beginPath();x.arc(q[0],q[1],o.dot||9,0,7);x.fill();
-      x.font='900 '+(o.fs||24)+'px system-ui,sans-serif';x.textAlign=q[0]>L+pw*.8?'right':'center';x.textBaseline='bottom';x.fillStyle='#ffcf5a';x.fillText(fmt(pts[mi].v)+' km/sa',q[0],q[1]-14);}
-  }else{x.fillStyle=o.axis||'#9fc4ec';x.textAlign='center';x.textBaseline='middle';x.fillText(final?'Yeterli veri yok':'Hareket bekleniyor…',L+pw/2,T+ph/2);}
+      x.font='900 '+(o.fs||24)+'px system-ui,sans-serif';x.textAlign=q[0]>L+pw*.8?'right':q[0]<L+pw*.2?'left':'center';x.textBaseline='bottom';x.fillStyle='#ffcf5a';x.fillText((K==='alt'?Math.round(pts[mi][K]):fmt(pts[mi][K]))+U,q[0],Math.max(q[1]-14,T+24));}
+  }else{x.fillStyle=o.axis||'#9fc4ec';x.textAlign='center';x.textBaseline='middle';x.fillText(final?(K==='alt'?'Yükseklik verisi yok':'Yeterli veri yok'):'Hareket bekleniyor…',L+pw/2,T+ph/2);}
   x.restore();
 }
 
@@ -267,27 +380,28 @@ async function poster(){
   // başlık
   x.textAlign='left';x.textBaseline='alphabetic';x.font='900 84px '+F;x.fillStyle='#fff';x.fillText('Skicileriz',80,200);
   const w1=x.measureText('Skicileriz ').width;x.fillStyle='#7fd3ff';x.fillText('Biz',80+w1,200);
-  x.font='800 34px '+F;x.fillStyle='#9fc4ec';x.fillText('PİST RAPORU',82,258);
+  x.font='800 34px '+F;x.fillStyle='#9fc4ec';x.fillText('PİST RAPORU'+(st.merkez?' · '+st.merkez.ad.toLocaleUpperCase('tr-TR'):''),82,258);
   const d0=new Date(S.start),d1=new Date(S.end||Date.now());
   x.font='700 32px '+F;x.fillStyle='#cfe6ff';
   x.fillText(d0.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+' · '+d0.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'–'+d1.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),82,306);
   // maks hız
-  x.font='800 38px '+F;x.fillStyle='#ffcf5a';x.fillText('MAKSİMUM HIZ',80,440);
-  x.font='900 260px '+F;x.fillStyle='#fff';const mv=fmt(st.max);x.fillText(mv,70,680);
-  const mw=x.measureText(mv).width;x.font='900 64px '+F;x.fillStyle='#7fd3ff';x.fillText('km/sa',90+mw,672);
+  x.font='800 38px '+F;x.fillStyle='#ffcf5a';x.fillText('MAKSİMUM HIZ',80,420);
+  x.font='900 240px '+F;x.fillStyle='#fff';const mv=fmt(st.max);x.fillText(mv,70,640);
+  const mw=x.measureText(mv).width;x.font='900 64px '+F;x.fillStyle='#7fd3ff';x.fillText('km/sa',90+mw,632);
   // grafik paneli
-  x.fillStyle='rgba(255,255,255,.07)';rr(x,60,740,960,560,36);x.fill();x.strokeStyle='rgba(160,200,255,.25)';x.lineWidth=2;x.stroke();
-  x.font='800 30px '+F;x.fillStyle='#cfe6ff';x.textAlign='left';x.fillText('Hız grafiği (km/sa)',96,800);
-  drawChart(c,S.pts,true,{x:70,y:820,w:930,h:460,keep:true,lw:6,dot:12,fs:30});
+  x.fillStyle='rgba(255,255,255,.07)';rr(x,60,690,960,480,36);x.fill();x.strokeStyle='rgba(160,200,255,.25)';x.lineWidth=2;x.stroke();
+  x.font='800 30px '+F;x.fillStyle='#cfe6ff';x.textAlign='left';x.fillText('Hız grafiği (km/sa)',96,748);
+  drawChart(c,S.pts,true,{x:70,y:764,w:930,h:392,keep:true,lw:6,dot:12,fs:30});
   // istatistik kartları
-  const cards=[['Ortalama hız',fmt(st.avg)+' km/sa'],['Mesafe',dist(st.dist)],['Süre',dur(st.time)],['İrtifa farkı',st.altD==null?'–':Math.round(st.altD)+' m']];
-  cards.forEach((k,i)=>{const X=60+(i%2)*490,Y=1340+Math.floor(i/2)*170;x.fillStyle='rgba(255,255,255,.09)';rr(x,X,Y,470,150,28);x.fill();
-    x.textAlign='left';x.font='800 28px '+F;x.fillStyle='#9fc4ec';x.fillText(k[0].toLocaleUpperCase('tr-TR'),X+32,Y+56);
-    x.font='900 54px '+F;x.fillStyle='#fff';x.fillText(k[1],X+32,Y+118);});
+  const alt=st.minalt!=null;
+  const cards=[['Ortalama hız',fmt(st.avg)+' km/sa'],['Mesafe',dist(st.dist)],['Süre',dur(st.time)],['Toplam iniş',alt?Math.round(st.inis)+' m':'–'],['Maks eğim',alt?Math.round(st.egim)+'°':'–'],['İniş sayısı',String(st.say)]];
+  cards.forEach((k,i)=>{const X=60+(i%2)*490,Y=1200+Math.floor(i/2)*156;x.fillStyle='rgba(255,255,255,.09)';rr(x,X,Y,470,138,28);x.fill();
+    x.textAlign='left';x.font='800 26px '+F;x.fillStyle='#9fc4ec';x.fillText(k[0].toLocaleUpperCase('tr-TR'),X+32,Y+50);
+    x.font='900 52px '+F;x.fillStyle='#fff';x.fillText(k[1],X+32,Y+110);});
   // dağlar + kar
   x.fillStyle='#2b4677';x.beginPath();x.moveTo(0,H);x.lineTo(0,1760);x.lineTo(180,1690);x.lineTo(330,1770);x.lineTo(520,1680);x.lineTo(700,1775);x.lineTo(880,1700);x.lineTo(W,1760);x.lineTo(W,H);x.fill();
   x.fillStyle='#eaf6ff';x.beginPath();x.moveTo(0,H);x.lineTo(0,1835);x.quadraticCurveTo(270,1795,540,1830);x.quadraticCurveTo(810,1865,W,1825);x.lineTo(W,H);x.fill();
-  const yi=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(YETI));if(yi)x.drawImage(yi,830,1650,190,222);
+  const yi=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(YETI));if(yi)x.drawImage(yi,850,1672,172,200);
   x.font='800 30px '+F;x.fillStyle='#17325c';x.textAlign='left';x.fillText('www.skicilerizbiz.com',80,1890);
   return c;
 }
@@ -305,12 +419,13 @@ $('start').onclick=()=>{$('pre').hidden=false;$('pre').scrollIntoView({block:'ce
 $('preNo').onclick=()=>{$('pre').hidden=true;};
 $('preOk').onclick=()=>{$('pre').hidden=true;begin(false);};
 $('stop').onclick=stop;
-$('again').onclick=()=>{S=null;$('res').hidden=true;$('spd').textContent='0';$('mT').textContent='0:00';$('mMax').textContent='0';$('mD').textContent='0 m';status('','Hazır. Başlat\'a bas, kaymaya başla.');scrollTo({top:0});};
+$('again').onclick=()=>{S=null;$('res').hidden=true;$('yer').hidden=true;$('spd').textContent='0';$('mT').textContent='0:00';$('mMax').textContent='0';$('mD').textContent='0 m';$('mAlt').textContent='–';$('mInis').textContent='0 m';$('mEgim').textContent='0°';status('','Hazır. Başlat\'a bas, kaymaya başla.');scrollTo({top:0});};
 $('dl').onclick=download;
+window.__hizTest={poster,get S(){return S;},set S(v){S=v;},showResult}; // yerel test için
 
 // sayfa yenilendiyse yarım kalan kaydı sürdür
 const old=load();
-if(old&&old.running){S=old;begin(true);msg('Yarım kalan kayıt sürdürülüyor.');}
+if(old&&old.running){S=old;if(!S.trk)S.trk=[];begin(true);msg('Yarım kalan kayıt sürdürülüyor.');}
 })();
 </script>
 </body>

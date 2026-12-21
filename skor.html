@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skor Tablosu · Skicileriz Biz</title>
+<meta name="description" content="Türkiye'nin kayak merkezlerinde en hızlılar, en çok kayanlar. Skicileriz Biz skor tablosu.">
+<meta name="theme-color" content="#0d1a38">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/180.png">
+<link rel="icon" type="image/png" href="/icons/192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eaf6ff;background:linear-gradient(180deg,#0b1530 0%,#14244a 55%,#1d3260 100%);min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:1.35rem;font-weight:900}
+header h1 span{color:#7fd3ff}
+header nav{display:flex;gap:14px;flex-shrink:0}
+header a{white-space:nowrap}
+@media(max-width:420px){header h1{font-size:1.1rem}}
+header a{color:#cfe6ff;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(160,200,255,.22);border-radius:16px;padding:10px 14px;font-weight:700;font-size:.92rem}
+.acc b{font-weight:900}
+.acc button{white-space:nowrap;font:inherit;font-weight:800;color:#7fd3ff;background:none;border:0;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline}
+.tabs{display:flex;gap:6px;margin-top:16px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-weight:800;font-size:.9rem;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(160,200,255,.35);background:transparent;color:#cfe6ff;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.tabs button.on{background:#7fd3ff;border-color:#7fd3ff;color:#0d1a38}
+.filt{margin-top:12px;display:flex;align-items:center;gap:10px}
+.filt label{font-weight:800;font-size:.85rem;color:#9fc4ec}
+select{font:inherit;font-size:16px;font-weight:700;color:#eaf6ff;background:#16284d;border:1.5px solid rgba(160,200,255,.35);border-radius:12px;padding:10px 12px;min-height:44px;flex:1;min-width:0}
+.list{margin-top:14px;display:grid;gap:8px}
+.r{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(160,200,255,.18);border-radius:16px;padding:10px 14px;min-height:60px;color:inherit;text-align:left;font:inherit;width:100%}
+button.r{cursor:pointer}
+button.r:hover{background:rgba(255,255,255,.1)}
+.r .n{font-weight:900;font-size:1.15rem;color:#9fc4ec;text-align:center;font-variant-numeric:tabular-nums}
+.r.t1 .n,.r.t2 .n,.r.t3 .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#0d1a38;margin:0 auto}
+.r.t1 .n{background:#ffd54a}.r.t2 .n{background:#cfd8e3}.r.t3 .n{background:#e0a36a}
+.r .who{min-width:0}
+.r .who b{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .who small{display:block;color:#9fc4ec;font-weight:700;font-size:.8rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .v{font-weight:900;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r .v small{font-size:.7em;color:#7fd3ff;font-weight:800}
+.r .del{font:inherit;font-weight:800;color:#ff9a9a;background:none;border:1.5px solid rgba(255,154,154,.5);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer}
+.r.mine{grid-template-columns:1fr auto auto}
+.empty{margin-top:16px;text-align:center;color:#b9d3ef;font-weight:700;line-height:1.5;padding:26px 12px;background:rgba(255,255,255,.05);border-radius:16px}
+.empty a{color:#7fd3ff;font-weight:900}
+.mk .v{font-size:1rem}
+.ok{color:#3ccf7a}
+.cta{display:flex;justify-content:center;margin-top:18px}
+.btn{font:inherit;font-weight:900;font-size:16px;border-radius:999px;padding:12px 22px;min-height:48px;cursor:pointer;border:2px solid #3d8be0;background:linear-gradient(180deg,#3d8be0,#1f5fb0);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+/* kayıt ayrıntısı */
+.ov{position:fixed;inset:0;z-index:900;background:rgba(5,12,30,.75);display:grid;place-items:center;padding:14px;overflow:auto}
+.dt{width:min(560px,100%);background:#14244a;border:1px solid rgba(160,200,255,.3);border-radius:22px;padding:18px;max-height:calc(100vh - 28px);overflow:auto}
+.dt h2{font-size:1.2rem;font-weight:900}
+.dt .sub{color:#9fc4ec;font-weight:700;font-size:.88rem;margin-top:4px}
+.dt .big{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.dt .big b{font-size:3rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.dt .big span{font-weight:800;color:#7fd3ff}
+.map{height:280px;border-radius:14px;overflow:hidden;margin-top:14px;background:#16284d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.grid div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
+.grid small{display:block;font-size:.72rem;font-weight:800;color:#9fc4ec;text-transform:uppercase;letter-spacing:.06em}
+.grid b{display:block;font-size:1.15rem;font-weight:900;margin-top:3px}
+.dt .x{display:flex;justify-content:flex-end;margin-top:14px}
+.dt .x button{font:inherit;font-weight:900;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid #7fd3ff;background:transparent;color:#eaf6ff;cursor:pointer}
+.oner{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:800;color:#3ccf7a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Skicileriz <span>Biz</span> · Skor</h1>
+    <nav><a href="/hiz">Hız Ölçer</a><a href="/">← Site</a></nav>
+  </header>
+  <div class="acc"><span id="accTxt"></span><button id="accBtn" type="button">Giriş yap</button></div>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" data-t="hiz" class="on">En hızlılar</button>
+    <button type="button" data-t="mesafe">Mesafe</button>
+    <button type="button" data-t="inis">Toplam iniş</button>
+    <button type="button" data-t="son">Son kayıtlar</button>
+    <button type="button" data-t="merkez">Merkezler</button>
+    <button type="button" data-t="ben" id="tBen" hidden>Kayıtlarım</button>
+  </div>
+  <div class="filt" id="filt"><label for="mk">Merkez</label><select id="mk"><option value="">Tüm Türkiye</option></select></div>
+  <div class="list" id="list" aria-live="polite"></div>
+  <div class="cta"><a class="btn" href="/hiz">Hız ölçeri aç, sıralamaya gir</a></div>
+</div>
+
+<script src="/uye.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.round(s%60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
+const dist=m=>m<1000?Math.round(m)+' m':fmt(m/1000,2)+' km';
+const tarih=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+let tur='hiz', MERKEZ=[];
+
+Uye.degisti(o=>{
+  $('accTxt').innerHTML='';
+  if(o){const b=el('b',null,o.ad);$('accTxt').append('Merhaba ',b);$('accBtn').textContent='Çıkış';}
+  else{$('accTxt').textContent='Sıralamaya girmek için üye ol.';$('accBtn').textContent='Giriş yap';}
+  $('tBen').hidden=!o; if(!o&&tur==='ben')sec('hiz');
+});
+$('accBtn').onclick=()=>{Uye.ben?Uye.cik():Uye.ac();};
+
+function bos(html){const d=el('div','empty');d.innerHTML=html;$('list').replaceChildren(d);}
+function satir(i,ad,alt,deger,birim,onClick){
+  const r=el(onClick?'button':'div','r'+(i<3?' t'+(i+1):''));if(onClick){r.type='button';r.onclick=onClick;}
+  const w=el('div','who');w.append(el('b',null,ad),el('small',null,alt));
+  const v=el('div','v',deger);v.append(' ',el('small',null,birim));
+  r.append(el('div','n',String(i+1)),w,v);return r;
+}
+async function yukle(){
+  const L=$('list');L.replaceChildren(el('div','empty','Yükleniyor…'));
+  $('filt').hidden=tur==='merkez'||tur==='ben';
+  try{
+    if(tur==='merkez'){
+      const j=await Uye.api('/api/merkezler');const it=j.items.slice().sort((a,b)=>b.n-a.n||a.ad.localeCompare(b.ad,'tr'));
+      L.replaceChildren(...it.map(m=>{const r=el('button','r mk');r.type='button';r.style.gridTemplateColumns='1fr auto';
+        const w=el('div','who');w.append(el('b',null,m.ad),el('small',null,m.il+(m.n?' · '+m.kisi+' kayakçı, '+m.n+' kayıt':' · henüz kayıt yok')));
+        const v=el('div','v');if(m.n){v.textContent='%'+Math.round(m.oner/m.n*100)+' ';v.append(el('small',null,'öneriyor'));}
+        r.append(w,v);r.onclick=()=>{$('mk').value=m.id;sec('hiz');};return r;}));
+      return;
+    }
+    if(tur==='ben'){
+      const j=await Uye.api('/api/uye/ben');
+      const sf=el('form','empty');sf.style.textAlign='left';sf.innerHTML='<b>Şifre değiştir</b><div style="display:grid;gap:8px;margin-top:10px"><input type="password" id="sfE" placeholder="Mevcut şifre" autocomplete="current-password" required><input type="password" id="sfY" placeholder="Yeni şifre (en az 8 karakter)" autocomplete="new-password" required minlength="8"><button class="btn" type="submit" style="justify-content:center">Şifreyi değiştir</button><div id="sfM" role="status" style="font-weight:800"></div></div>';
+      sf.querySelectorAll('input').forEach(i=>i.style.cssText='font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid rgba(160,200,255,.35);background:#16284d;color:#eaf6ff;min-height:44px');
+      sf.onsubmit=async e=>{e.preventDefault();const m=sf.querySelector('#sfM');try{const r=await Uye.api('/api/uye/sifre',{body:{eski:sf.querySelector('#sfE').value,yeni:sf.querySelector('#sfY').value}});Uye.guncelle({token:r.token});m.style.color='#3ccf7a';m.textContent='Şifren değişti.';sf.reset();}catch(x){m.style.color='#ffcf5a';m.textContent=x.message;}};
+      if(!j.kayitlar.length){bos('Henüz kaydın yok. <a href="/hiz">Hız ölçeri aç</a>, kay ve kaydet.');L.append(sf);return;}
+      L.replaceChildren(...j.kayitlar.map(k=>{const r=el('div','r mine');
+        const w=el('button','who');w.type='button';w.style.cssText='background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px';
+        w.append(el('b',null,(k.merkezAd||'Merkez dışı (gizli)')+' · '+fmt(k.maxhiz)+' km/sa'),el('small',null,tarih(k.t)+' · '+dist(k.mesafe)+' · '+dur(k.sure)));
+        w.onclick=()=>ayrinti(k.id);
+        const d=el('button','del','Sil');d.type='button';d.setAttribute('aria-label','Kaydı sil');
+        d.onclick=async()=>{if(!confirm('Bu kayıt silinsin mi?'))return;try{await Uye.api('/api/kayit?id='+k.id,{method:'DELETE'});r.remove();}catch(e){alert(e.message);}};
+        r.append(w,el('span'),d);return r;}),sf);
+      return;
+    }
+    const mk=$('mk').value, j=await Uye.api('/api/skor?tur='+tur+(mk?'&merkez='+encodeURIComponent(mk):''));
+    if(!j.items.length){bos('Burada henüz kayıt yok. İlk sen ol: <a href="/hiz">hız ölçeri aç</a>.');return;}
+    if(tur==='hiz')L.replaceChildren(...j.items.map((k,i)=>satir(i,k.ad,k.merkezAd+' · '+tarih(k.t),fmt(k.maxhiz),'km/sa',()=>ayrinti(k.id))));
+    else if(tur==='son')L.replaceChildren(...j.items.map((k,i)=>{const r=satir(i,k.ad,k.merkezAd+' · '+tarih(k.t)+' · '+dist(k.mesafe),fmt(k.maxhiz),'km/sa',()=>ayrinti(k.id));r.className='r';r.firstChild.textContent='›';return r;}));
+    else L.replaceChildren(...j.items.map((k,i)=>satir(i,k.ad,k.n+' kayıt · en hızlı '+fmt(k.maxhiz)+' km/sa',tur==='inis'?Math.round(k.v).toLocaleString('tr-TR'):fmt(k.v/1000,1),tur==='inis'?'m':'km')));
+  }catch(e){bos(e.message);}
+}
+function sec(t){tur=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));yukle();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>sec(b.dataset.t));
+$('mk').onchange=yukle;
+
+async function ayrinti(id){
+  const ov=el('div','ov');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  const d=el('div','dt');d.append(el('div','empty','Yükleniyor…'));ov.append(d);document.body.append(ov);
+  const kapat=()=>ov.remove();ov.addEventListener('pointerdown',e=>{if(e.target===ov)kapat();});
+  addEventListener('keydown',function f(e){if(e.key==='Escape'){kapat();removeEventListener('keydown',f);}});
+  try{
+    const k=await Uye.api('/api/kayit?id='+id);
+    const big=el('div','big');big.append(el('b',null,fmt(k.maxhiz)),el('span',null,'km/sa maks hız'));
+    const map=el('div','map');
+    const g=el('div','grid');
+    [['Ortalama hız',fmt(k.orthiz)+' km/sa'],['Mesafe',dist(k.mesafe)],['Süre',dur(k.sure)],['Toplam iniş',Math.round(k.inis)+' m'],['Maks eğim',k.egim==null?'–':Math.round(k.egim)+'°'],['İniş sayısı',String(k.inissay)],
+     ['Yükseklik',k.minalt==null?'–':Math.round(k.minalt)+' – '+Math.round(k.maxalt)+' m']].forEach((c,i,a)=>{const x=el('div');if(i===a.length-1)x.style.gridColumn='1/-1';x.append(el('small',null,c[0]),el('b',null,c[1]));g.append(x);});
+    const x=el('div','x');const kb=el('button',null,'Kapat');kb.type='button';kb.onclick=kapat;x.append(kb);
+    d.replaceChildren(el('h2',null,k.ad),el('div','sub',(k.merkezAd||'Merkez dışı')+' · '+new Date(k.t).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})),big);
+    if(k.oner)d.append(el('div','oner','✓ Bu pisti öneriyor'));
+    let adm='';try{adm=localStorage.getItem('skAdmin')||'';}catch(e){}
+    if(adm){const sb=el('button',null,'Sil (yönetici)');sb.type='button';sb.style.cssText='border-color:#ff9a9a;color:#ff9a9a;margin-right:8px';
+      sb.onclick=async()=>{if(!confirm('Bu kayıt skor tablosundan silinsin mi?'))return;const r=await fetch('/api/kayit?id='+id,{method:'DELETE',headers:{'x-admin-key':adm}});if(r.ok){kapat();yukle();}else alert('Silinemedi (yönetici oturumu bitmiş olabilir).');};x.prepend(sb);}
+    d.append(map,g,x);
+    Uye.harita(map,k.rota);kb.focus();
+  }catch(e){d.replaceChildren(el('div','empty',e.message));const x=el('div','x');const kb=el('button',null,'Kapat');kb.onclick=kapat;x.append(kb);d.append(x);}
+}
+
+Uye.api('/api/merkezler').then(j=>{MERKEZ=j.items;const s=$('mk');j.items.slice().sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).forEach(m=>{const o=el('option',null,m.ad+' ('+m.il+')');o.value=m.id;s.append(o);});
+  const q=new URLSearchParams(location.search).get('merkez');if(q){s.value=q;yukle();}}).catch(()=>{});
+yukle();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
