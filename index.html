@@ -98,7 +98,12 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .hizcta .head{position:relative;top:0;margin-bottom:22px}
 .hizcta{flex-direction:column;justify-content:flex-start;padding-top:40px;min-height:auto;padding-bottom:40px;cursor:default}
 .hcard{position:relative;z-index:3;width:min(560px,100%);background:linear-gradient(180deg,#0d1a38,#1d3260);color:#eaf6ff;border-radius:22px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(10,30,70,.3)}
-.hcard svg{width:120px;height:80px}
+.hcard #ic-hiz svg{width:170px;height:117px;display:block;margin:0 auto}
+.ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em}.ic svg{width:100%;height:100%;display:block}
+.poof{width:46px;height:46px}.poof svg{width:100%;height:100%}
+.emos button svg{width:30px;height:30px;display:block;margin:auto}
+.del svg{width:20px;height:20px;display:block}
+.who .ne,.nrow .em{display:inline-flex;vertical-align:middle}.who .ne svg{width:24px;height:24px;margin-right:6px}.nrow .em svg{width:28px;height:28px}
 .hcard p{margin-top:10px;line-height:1.5;color:#cfe6ff}
 .hbtn{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;min-height:48px;padding:0 24px;border-radius:999px;background:linear-gradient(180deg,#3d8be0,#1f5fb0);color:#fff;font-weight:900;text-decoration:none}
 .dphoto{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -142,6 +147,7 @@ footer,.hint{text-shadow:0 0 6px #eaf4ff,0 0 12px #eaf4ff}
 footer p{margin-top:8px;opacity:.7}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="/ui.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/180.png">
 <link rel="icon" type="image/png" href="/icons/192.png">
@@ -159,15 +165,13 @@ footer p{margin-top:8px;opacity:.7}
 <section class="hero" id="hero">
   <div class="stars-bg"></div>
   <div class="moon"></div>
-  <svg class="layer l1" data-sp=".15" viewBox="0 0 1440 500" preserveAspectRatio="none"><path d="M0 500 L0 260 L160 150 L300 230 L470 70 L640 210 L820 40 L980 200 L1150 90 L1300 190 L1440 120 L1440 500 Z" fill="#5d7fb3"/><path d="M470 70 L520 115 L495 110 L470 130 L445 108 L420 112 Z M820 40 L875 90 L845 85 L820 105 L795 86 L765 92 Z M1150 90 L1195 130 L1170 126 L1150 142 L1130 127 L1105 132 Z" fill="#eef5ff"/></svg>
-  <svg class="layer l2" data-sp=".3" viewBox="0 0 1440 400" preserveAspectRatio="none"><path d="M0 400 L0 230 L220 100 L380 210 L600 40 L820 200 L1000 90 L1220 220 L1440 130 L1440 400 Z" fill="#cfe0f5"/><path d="M600 40 L660 95 L630 90 L600 112 L572 92 L540 98 Z M220 100 L262 138 L238 134 L220 150 L200 136 L178 140 Z M1000 90 L1046 130 L1020 126 L1000 142 L980 128 L956 132 Z" fill="#fff"/></svg>
-  <svg class="layer l3" data-sp="0" viewBox="0 0 1440 400" preserveAspectRatio="none"><path d="M0 400 L0 300 L260 195 L520 310 L760 175 L1040 300 L1300 205 L1440 270 L1440 400 Z" fill="#fff"/>
-    <g fill="#2f6b57"><path d="M120 300 l14 -40 l14 40 Z"/><path d="M150 290 l11 -32 l11 32 Z"/><path d="M380 300 l14 -42 l14 42 Z"/><path d="M640 285 l12 -36 l12 36 Z"/><path d="M905 300 l15 -44 l15 44 Z"/><path d="M940 292 l11 -32 l11 32 Z"/><path d="M1180 290 l13 -38 l13 38 Z"/><path d="M1380 300 l12 -36 l12 36 Z"/></g>
-    <g fill="#fff"><path d="M128 278 l6 -18 l6 18 Z"/><path d="M388 276 l6 -18 l6 18 Z"/><path d="M914 276 l6 -20 l6 20 Z"/><path d="M1187 270 l6 -18 l6 18 Z"/></g></svg>
+  <svg class="layer l1" data-sp=".15" viewBox="0 0 1440 500" preserveAspectRatio="none"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c5a8a"/><stop offset="65%" stop-color="#4f6fa3"/><stop offset="100%" stop-color="#7fa0d1"/></linearGradient><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6f8fc4"/><stop offset="60%" stop-color="#5d7eb3"/><stop offset="100%" stop-color="#87a6d6"/></linearGradient><linearGradient id="a3" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#edf4ff"/><stop offset="55%" stop-color="#c3d9f5"/><stop offset="100%" stop-color="#89a9d9" stop-opacity="0.2"/></linearGradient><linearGradient id="a4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ab7e3" stop-opacity="0"/><stop offset="100%" stop-color="#b4cef2" stop-opacity="0.45"/></linearGradient></defs><path d="M0,250 L90,130 L170,210 L270,85 L360,190 L465,60 L565,175 L660,105 L750,180 L875,45 L990,170 L1095,90 L1195,185 L1315,70 L1440,180 L1440,500 L0,500 Z" fill="url(#a1)"/><polygon points="90,130 170,210 140,360 65,360" fill="url(#a2)"/><polygon points="270,85 360,190 325,380 230,380" fill="url(#a2)"/><polygon points="465,60 565,175 535,410 420,410" fill="url(#a2)"/><polygon points="660,105 750,180 715,380 635,380" fill="url(#a2)"/><polygon points="875,45 990,170 950,420 825,420" fill="url(#a2)"/><polygon points="1095,90 1195,185 1160,390 1060,390" fill="url(#a2)"/><polygon points="1315,70 1440,180 1440,400 1275,400" fill="url(#a2)"/><polygon points="90,130 126,168 106,176 92,162 76,170" fill="url(#a3)"/><polygon points="270,85 318,142 294,152 276,134 252,146" fill="url(#a3)"/><polygon points="465,60 520,124 492,136 472,115 445,130" fill="url(#a3)"/><polygon points="660,105 702,140 680,148 664,136 644,144" fill="url(#a3)"/><polygon points="875,45 938,114 906,128 882,106 850,122" fill="url(#a3)"/><polygon points="1095,90 1146,138 1122,146 1102,130 1076,142" fill="url(#a3)"/><polygon points="1315,70 1378,125 1348,136 1326,118 1296,132" fill="url(#a3)"/><rect x="0" y="300" width="1440" height="200" fill="url(#a4)"/></svg>
+<svg class="layer l2" data-sp=".3" viewBox="0 0 1440 400" preserveAspectRatio="none"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dceaff"/><stop offset="60%" stop-color="#c3d9f5"/><stop offset="100%" stop-color="#a9c3e6"/></linearGradient><linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9cb9e0"/><stop offset="100%" stop-color="#7c9ec9"/></linearGradient><linearGradient id="b3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5d7ca8"/><stop offset="100%" stop-color="#415d87"/></linearGradient><g id="b_pine"><polygon points="0,-18 -6,-6 -3,-6 -8,4 8,4 3,-6 6,-6" fill="#5e7fa8"/></g></defs><path d="M0,210 L175,90 L330,195 L530,50 L725,185 L910,80 L1085,190 L1270,55 L1440,175 L1440,400 L0,400 Z" fill="url(#b1)"/><polygon points="175,90 120,255 0,280 0,210" fill="url(#b2)"/><polygon points="530,50 470,260 330,235 330,195" fill="url(#b2)"/><polygon points="910,80 865,250 725,220 725,185" fill="url(#b2)"/><polygon points="1270,55 1215,255 1085,225 1085,190" fill="url(#b2)"/><polygon points="175,90 225,180 185,215 155,155" fill="#b4cdf0" opacity="0.7"/><polygon points="530,50 600,170 555,215 510,135" fill="#b4cdf0" opacity="0.7"/><polygon points="910,80 970,175 930,210 895,145" fill="#b4cdf0" opacity="0.7"/><polygon points="1270,55 1340,165 1295,210 1250,140" fill="#b4cdf0" opacity="0.7"/><polygon points="485,130 515,105 526,152 496,172" fill="url(#b3)"/><polygon points="880,145 905,120 916,162 888,180" fill="url(#b3)"/><polygon points="1230,125 1262,102 1272,148 1242,168" fill="url(#b3)"/><use href="#b_pine" transform="translate(275,180) scale(0.9)"/><use href="#b_pine" transform="translate(295,188) scale(1.1)"/><use href="#b_pine" transform="translate(315,194) scale(0.8)"/><use href="#b_pine" transform="translate(685,172) scale(1)"/><use href="#b_pine" transform="translate(705,180) scale(1.15)"/><use href="#b_pine" transform="translate(730,186) scale(0.85)"/><use href="#b_pine" transform="translate(1045,176) scale(0.95)"/><use href="#b_pine" transform="translate(1068,185) scale(1.1)"/><use href="#b_pine" transform="translate(1092,190) scale(0.8)"/></svg>
+<svg class="layer l3" data-sp="0" viewBox="0 0 1440 400" preserveAspectRatio="none"><defs><linearGradient id="c1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3effc"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="c2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#174537"/><stop offset="55%" stop-color="#1f5a48"/><stop offset="100%" stop-color="#2f6b57"/></linearGradient><g id="c_tree"><ellipse cx="0" cy="1" rx="16" ry="3.5" fill="#c7dcf5" opacity="0.85"/><rect x="-2.5" y="-10" width="5" height="11" fill="#3a2f2b"/><polygon points="0,-34 -18,-8 18,-8" fill="url(#c2)"/><polygon points="0,-34 -9,-21 -3,-23 2,-19 9,-21" fill="#ffffff"/><polygon points="0,-50 -14,-24 14,-24" fill="url(#c2)"/><polygon points="0,-50 -7,-37 -2,-39 3,-36 7,-37" fill="#ffffff"/><polygon points="0,-64 -10,-40 10,-40" fill="url(#c2)"/><polygon points="0,-64 -5,-52 0,-54 5,-52" fill="#ffffff"/></g></defs><polygon points="0,300 260,195 520,310 760,175 1040,300 1300,205 1440,270 1440,400 0,400" fill="#ffffff"/><polygon points="260,195 215,275 85,335 20,330" fill="url(#c1)"/><polygon points="760,175 710,270 570,340 535,325" fill="url(#c1)"/><polygon points="1300,205 1245,285 1105,345 1055,320" fill="url(#c1)"/><path d="M180,355 Q310,320 440,360 L440,385 L180,385 Z" fill="url(#c1)" opacity="0.7"/><path d="M720,345 Q870,305 1010,355 L1010,385 L720,385 Z" fill="url(#c1)" opacity="0.7"/><path d="M1140,360 Q1280,325 1410,365 L1410,390 L1140,390 Z" fill="url(#c1)" opacity="0.7"/><use href="#c_tree" transform="translate(55,278) scale(0.85)"/><use href="#c_tree" transform="translate(135,245) scale(1.05)"/><use href="#c_tree" transform="translate(215,213) scale(0.9)"/><use href="#c_tree" transform="translate(260,195) scale(1.2)"/><use href="#c_tree" transform="translate(320,222) scale(0.95)"/><use href="#c_tree" transform="translate(410,261) scale(0.8)"/><use href="#c_tree" transform="translate(590,271) scale(0.85)"/><use href="#c_tree" transform="translate(685,217) scale(1.05)"/><use href="#c_tree" transform="translate(760,175) scale(1.25)"/><use href="#c_tree" transform="translate(835,208) scale(0.95)"/><use href="#c_tree" transform="translate(925,249) scale(0.85)"/><use href="#c_tree" transform="translate(1120,271) scale(0.9)"/><use href="#c_tree" transform="translate(1215,236) scale(1.05)"/><use href="#c_tree" transform="translate(1300,205) scale(1.2)"/><use href="#c_tree" transform="translate(1375,240) scale(0.9)"/></svg>
   <div class="txt">
     <h1><span>Skicileriz</span> <span style="animation-delay:.4s">Biz</span></h1>
     <p class="sub">Kayak yaparız. Snowboard yaparız. <s>Yetiden kaçarız.</s> Çoğunlukla yetiden kaçarız.</p>
-    <div class="tip">🎯 İpucu: Ekrana tıkla, yetiye kartopu at!</div>
+    <div class="tip"><span class="ic" id="ic-tip"></span> İpucu: Ekrana tıkla, yetiye kartopu at!</div>
   </div>
   <div class="hint">Kaydır… ama yetiye yakalanma<span>⌄</span></div>
 </section>
@@ -183,14 +187,14 @@ footer p{margin-top:8px;opacity:.7}
 <section class="hizcta" id="hiz">
   <div class="head"><small>Hız Ölçer</small><h2>Pistte kaç km/sa'ya çıktın?</h2></div>
   <div class="hcard">
-    <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M14 66a46 46 0 0 1 92 0" fill="none" stroke="#7fd3ff" stroke-width="10" stroke-linecap="round"/><path d="M60 66L88 34" stroke="#ffcf5a" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="66" r="8" fill="#fff"/></svg>
+    <span id="ic-hiz"></span>
     <p>Telefonunun GPS'iyle hızını ölç, bitince maksimum hızını, mesafeni ve grafiğini gör. İstersen 9:16 rapor olarak indir, hikâyende paylaş.</p>
     <a class="hbtn" href="/hiz">Hız ölçeri aç</a>
   </div>
 </section>
 
 <section class="defter" id="defter">
-  <div class="head"><small>Pist Defteri</small><h2>Yetiye bir not bırak 📝</h2></div>
+  <div class="head"><small>Pist Defteri</small><h2>Yetiye bir not bırak <span class="ic" id="ic-not"></span></h2></div>
   <form class="dform" id="dform" autocomplete="off">
     <input id="dname" maxlength="30" placeholder="Adın (yeti merak ediyor)">
     <input class="hp" id="dweb" tabindex="-1" aria-hidden="true" placeholder="website">
@@ -202,18 +206,20 @@ footer p{margin-top:8px;opacity:.7}
       <div class="dprev" id="dprev" hidden><img id="dprevimg" alt="Nota eklenecek fotoğraf"><button type="button" id="dprm" aria-label="Fotoğrafı kaldır">×</button></div>
     </div>
     <div class="cf-turnstile" id="dts" data-sitekey="0x4AAAAAAG5eqy_FGV_N1fsU" data-language="tr" data-theme="light" data-size="flexible"></div>
-    <div class="drow"><small id="dcount">0 / 400</small><button class="dbtn" id="dsend" type="submit">Deftere yaz ✍️</button></div>
+    <div class="drow"><small id="dcount">0 / 400</small><button class="dbtn" id="dsend" type="submit">Deftere yaz <span class="ic" id="ic-kalem"></span></button></div>
     <div class="dmsg" id="dmsg"></div>
   </form>
-  <div class="notes" id="notes"><div class="empty">Defter yükleniyor… ❄️</div></div>
+  <div class="notes" id="notes"><div class="empty">Defter yükleniyor… <span class="ic" id="ic-kar"></span></div></div>
 </section>
 
 <footer>
-  <h3>⛷️ Skicileriz Biz 🏂</h3>
+  <h3><span class="ic" id="ic-f1"></span> Skicileriz Biz <span class="ic" id="ic-f2"></span></h3>
   <p>Bu sitenin yapımında hiçbir yeti zarar görmemiştir.<br>Kayakçılar için aynı şeyi söyleyemiyoruz.</p>
 </footer>
 
 <script>
+// statik ikonlar
+for(const [id,k] of [['ic-tip','hedef'],['ic-not','not'],['ic-kalem','kalem'],['ic-kar','kar'],['ic-f1','kayakci'],['ic-f2','boarder'],['ic-hiz','hiz']]){const el=document.getElementById(id);if(el)el.innerHTML=UICONS[k];}
 // ================== ÇİZİMLER (Gemini) ==================
 let _gid=0;
 function sh(c,a){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('');}
@@ -405,7 +411,7 @@ addEventListener('pointerup',e=>{
 },{passive:true});
 addEventListener('pointercancel',()=>{down=null;});
 function hit(x,y){
-  const p=document.createElement('div');p.className='poof';p.textContent='💥';p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);setTimeout(()=>p.remove(),600);
+  const p=document.createElement('div');p.className='poof';p.innerHTML=UICONS.patla;p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);setTimeout(()=>p.remove(),600);
   for(let k=0;k<14;k++)spray.push({x,y,vx:rnd(-2.5,2.5),vy:rnd(-3,0),life:1,r:rnd(1.5,4)});
   const s=SC(), d=Math.hypot(x-yeti.x,y-(yeti.y-60*s)), now=performance.now();
   if(d<95*s){
@@ -422,7 +428,7 @@ document.querySelectorAll('section .row').forEach(r=>io.observe(r));
 const EMO=['⛷️','🏂','❄️','🦍','☕','🔥']; let emo=EMO[0];
 const emos=document.getElementById('emos'), notes=document.getElementById('notes'), dmsg=document.getElementById('dmsg');
 const dname=document.getElementById('dname'), dtext=document.getElementById('dtext'), dsend=document.getElementById('dsend'), dcount=document.getElementById('dcount');
-EMO.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;if(e===emo)b.classList.add('on');
+EMO.forEach(e=>{const b=document.createElement('button');b.type='button';setEmo(b,e);b.setAttribute('aria-label','İfade');if(e===emo)b.classList.add('on');
   b.onclick=()=>{emo=e;emos.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};emos.appendChild(b);});
 dtext.addEventListener('input',()=>dcount.textContent=dtext.value.length+' / 400');
 let ADMIN=''; try{const q=new URLSearchParams(location.search).get('yonetim'); if(q)localStorage.setItem('skAdmin',q); ADMIN=localStorage.getItem('skAdmin')||'';}catch(e){}
@@ -430,13 +436,13 @@ try{dname.value=localStorage.getItem('skName')||'';}catch(e){}
 function ago(t){const d=(Date.now()-t)/1000;if(d<60)return'az önce';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' saat önce';if(d<604800)return Math.floor(d/86400)+' gün önce';return new Date(t).toLocaleDateString('tr-TR');}
 function noteEl(it,i){
   const n=document.createElement('div');n.className='note';n.style.setProperty('--r',((i*37)%7-3)+'deg');
-  const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.textContent=it.emoji;w.append(e,document.createTextNode(it.name));
+  const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.className='ne';setEmo(e,it.emoji);w.append(e,document.createTextNode(it.name));
   const p=document.createElement('p');p.textContent=it.msg; const tm=dateEl(it.t);
   n.append(w,p);
   if(it.f){const a=document.createElement('a');a.className='nimg';a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';
     const im=document.createElement('img');im.src='/api/foto?id='+it.id;im.loading='lazy';im.alt=it.name+' adlı kişinin pist fotoğrafı';a.appendChild(im);n.appendChild(a);}
   n.appendChild(tm);
-  if(ADMIN){const x=document.createElement('button');x.className='del';x.title='Sil';x.textContent='🗑️';x.onclick=async()=>{
+  if(ADMIN){const x=document.createElement('button');x.className='del';x.title='Sil';x.innerHTML=UICONS.cop;x.onclick=async()=>{
     if(!confirm('Bu yorum silinsin mi?'))return;
     const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});
     if(r.ok)n.remove();else alert('Silinemedi (anahtar yanlış olabilir).');};n.appendChild(x);}
@@ -445,12 +451,12 @@ function noteEl(it,i){
 function dateEl(t){const d=new Date(t),tm=document.createElement('time');tm.dateTime=d.toISOString();
   tm.textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
   tm.title=d.toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});return tm;}
-function delBtn(it,node){const x=document.createElement('button');x.className='del';x.title='Sil';x.setAttribute('aria-label','Notu sil');x.textContent='🗑️';
+function delBtn(it,node){const x=document.createElement('button');x.className='del';x.title='Sil';x.setAttribute('aria-label','Notu sil');x.innerHTML=UICONS.cop;
   x.onclick=async()=>{if(!confirm('Bu yorum silinsin mi?'))return;const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});if(r.ok)node.remove();else alert('Silinemedi (yetki yok ya da oturum bitti).');};return x;}
 // 2. sayfa ve sonrası: liste görünümü
 function rowEl(it){
   const r=document.createElement('div');r.className='nrow';
-  const e=document.createElement('span');e.className='em';e.textContent=it.emoji;
+  const e=document.createElement('span');e.className='em';setEmo(e,it.emoji);
   const bd=document.createElement('div');bd.className='bd';const b=document.createElement('b');b.textContent=it.name;
   const p=document.createElement('p');p.textContent=it.msg;bd.append(b,p);
   if(it.f){const a=document.createElement('a');a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';const im=document.createElement('img');im.src='/api/foto?id='+it.id;im.loading='lazy';im.alt=it.name+' adlı kişinin pist fotoğrafı';a.appendChild(im);bd.appendChild(a);}
@@ -467,7 +473,7 @@ function pagerEl(cur,tot){
 }
 async function loadNotes(page=1,jump=false){
   try{const r=await fetch('/api/yorumlar?sayfa='+page+'&adet=10');const j=await r.json();notes.innerHTML='';
-    if(!j.items||!j.items.length){notes.innerHTML='<div class="empty">Defter boş. İlk notu sen yaz, yeti çok sevinir 🦍</div>';return;}
+    if(!j.items||!j.items.length){notes.innerHTML='<div class="empty">Defter boş. İlk notu sen yaz, yeti çok sevinir '+ic('yeti')+'</div>';return;}
     if(j.sayfa===1) j.items.forEach((it,i)=>notes.appendChild(noteEl(it,i)));
     else{const l=document.createElement('div');l.className='nlist';j.items.forEach(it=>l.appendChild(rowEl(it)));notes.appendChild(l);}
     if(j.sayfaSayisi>1)notes.appendChild(pagerEl(j.sayfa,j.sayfaSayisi));
