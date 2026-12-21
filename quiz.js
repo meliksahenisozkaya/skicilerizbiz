@@ -4,7 +4,7 @@
 const root=document.getElementById('quiz-root'); if(!root) return;
 
 const css=`
-.quiz{flex-direction:column;justify-content:flex-start;padding-top:110px;cursor:default}
+.quiz{flex-direction:column;justify-content:flex-start;padding-top:110px;padding-bottom:30px;min-height:auto;cursor:default}
 .qbox{position:relative;z-index:3;width:min(720px,100%);background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(10,30,70,.25);border:2px solid #17325c}
 .qbar{height:8px;border-radius:99px;background:#e5f0fb;overflow:hidden;margin-bottom:18px}
 .qbar i{display:block;height:100%;background:linear-gradient(90deg,#2b6cb0,#7fbfff);transition:width .4s}
