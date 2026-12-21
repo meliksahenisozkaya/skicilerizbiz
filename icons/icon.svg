@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1430"/><stop offset="1" stop-color="#22407a"/></linearGradient>
+<linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e9fb"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#sky)"/>
+<g fill="#fff" opacity=".85"><circle cx="70" cy="70" r="3"/><circle cx="150" cy="40" r="2"/><circle cx="230" cy="90" r="2.5"/><circle cx="300" cy="45" r="2"/><circle cx="110" cy="140" r="2"/><circle cx="460" cy="160" r="2"/></g>
+<mask id="mm"><rect width="512" height="512" fill="#fff"/><circle cx="430" cy="78" r="38" fill="#000"/></mask><circle cx="410" cy="92" r="42" fill="#fff4cf" mask="url(#mm)"/>
+<path d="M-10 330 L120 150 L190 235 L270 120 L380 260 L450 190 L530 290 L530 520 L-10 520Z" fill="#3b5d96"/>
+<path d="M120 150 L150 192 L132 186 L118 200 L103 180 L90 192Z M270 120 L305 165 L285 158 L270 175 L255 158 L238 165Z M450 190 L478 222 L460 218 L448 230 L436 216Z" fill="#eef7ff"/>
+<path d="M-10 360 Q130 300 260 330 Q390 360 530 300 L530 520 L-10 520Z" fill="url(#snow)"/>
+<!-- kayak izleri -->
+<path d="M60 470 Q140 420 200 400 Q260 380 300 350" fill="none" stroke="#a9c8ea" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+<!-- kayakçı 1 (kayak, sola kaçıyor) -->
+<g transform="translate(292 338) rotate(14)">
+<line x1="-32" y1="22" x2="30" y2="22" stroke="#17325c" stroke-width="5" stroke-linecap="round"/>
+<path d="M-32 22 q-8 0 -9 -7" stroke="#17325c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M6 20 L-4 6 L6 -8" stroke="#1b2a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M6 -8 L-10 -24" stroke="#e8483f" stroke-width="13" stroke-linecap="round"/>
+<path d="M-6 -18 L-24 -8" stroke="#e8483f" stroke-width="6" stroke-linecap="round"/>
+<line x1="-24" y1="-8" x2="-14" y2="20" stroke="#6b7f99" stroke-width="3" stroke-linecap="round"/>
+<circle cx="-16" cy="-34" r="9" fill="#ffd166"/><rect x="-26" y="-37" width="12" height="5" rx="2.5" fill="#17325c"/>
+</g>
+<!-- kayakçı 2 (snowboard) -->
+<g transform="translate(205 392) rotate(-18)">
+<rect x="-30" y="16" width="60" height="9" rx="4.5" fill="#7b5cff"/>
+<path d="M-10 17 L-4 0 M10 17 L4 0" stroke="#1b2a44" stroke-width="7" stroke-linecap="round"/>
+<path d="M0 0 L0 -22" stroke="#22b8cf" stroke-width="14" stroke-linecap="round"/>
+<path d="M-4 -16 L-22 -10 M4 -16 L22 -22" stroke="#22b8cf" stroke-width="6" stroke-linecap="round"/>
+<circle cx="0" cy="-36" r="9" fill="#ff8fab"/><rect x="-6" y="-40" width="12" height="5" rx="2.5" fill="#17325c"/>
+</g>
+<!-- yeti -->
+<g transform="translate(400 470) scale(1.55)">
+<ellipse cx="0" cy="8" rx="44" ry="9" fill="rgba(30,60,100,.22)"/>
+<path d="M-38 -55 q-14 -10 -10 -26 q-2 -14 12 -18 q2 -16 18 -16 q6 -12 18 -6 q12 -6 18 6 q16 0 18 16 q14 4 12 18 q4 16 -10 26 q8 12 2 26 q-2 16 -18 20 q-10 10 -22 4 q-12 6 -22 -4 q-16 -4 -18 -20 q-6 -14 2 -26 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/>
+<path d="M-40 -60 q-26 -16 -22 -42 q8 -6 14 2 q-2 18 16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/>
+<path d="M40 -60 q26 -16 22 -42 q-8 -6 -14 2 q2 18 -16 28 Z" fill="#f6faff" stroke="#9fb9d8" stroke-width="2.5"/>
+<path d="M-26 -88 q26 -16 52 0 q6 18 -4 30 q-22 12 -44 0 q-10 -12 -4 -30 Z" fill="#8fb8e8"/>
+<circle cx="-11" cy="-80" r="8" fill="#fff"/><circle cx="11" cy="-80" r="8" fill="#fff"/>
+<circle cx="-9" cy="-79" r="4" fill="#132542"/><circle cx="13" cy="-79" r="4" fill="#132542"/>
+<path d="M-20 -92 l12 5 M20 -92 l-12 5" stroke="#3d5f8f" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M-14 -66 q14 14 28 0 q-2 -8 -14 -8 q-12 0 -14 8 Z" fill="#7a2337"/>
+<path d="M-10 -71 l3 6 l3 -6 Z M4 -71 l3 6 l3 -6 Z" fill="#fff"/>
+</g>
+</svg>

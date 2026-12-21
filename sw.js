@@ -1,5 +1,5 @@
 // Skicileriz Biz: basit service worker (ana ekrana ekleme + çevrimdışı hız ölçer)
-const C='skicileriz-v2';
+const C='skicileriz-v3';
 const SHELL=['/','/hiz','/quiz.js','/manifest.webmanifest','/icons/192.png','/icons/512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});

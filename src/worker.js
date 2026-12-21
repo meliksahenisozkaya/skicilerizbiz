@@ -1,4 +1,3 @@
-import { ICONS } from './icons.js';
 // Skiciyiz Biz — Cloudflare Worker
 // Statik dosyaları (index.html, quiz.js) sunar; /api/yorumlar Pist Defteri'ni D1 veritabanından yönetir.
 
@@ -172,8 +171,6 @@ export default {
     if(url.pathname==='/api/yorumlar') return api(req, env, url);
     if(url.pathname==='/api/giris') return login(req, env);
     if(url.pathname==='/api/foto') return photo(req, env, url);
-    const ic=url.pathname.match(/^\/icons\/(192|512)\.png$/);
-    if(ic){const bin=Uint8Array.from(atob(ICONS[ic[1]]),c=>c.charCodeAt(0));return new Response(bin,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=604800'}});}
     return env.ASSETS.fetch(req);
   }
 };
