@@ -116,6 +116,10 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .dprev button{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#17325c;color:#fff;font:inherit;font-weight:900;font-size:18px;line-height:1;cursor:pointer}
 .nimg{display:block;margin-top:10px;border-radius:10px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 12px rgba(10,30,70,.15)}
 .nimg img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
+.nimg img,.rimg img{opacity:0;transition:opacity .35s}.nimg img.ok,.rimg img.ok{opacity:1}
+.fbek{background:#e6eefb}.fph{display:grid;place-items:center;min-height:150px;padding:10px;text-align:center;color:#5b7299;font-weight:700;font-size:.9rem}
+.rimg{display:block;margin-top:8px;width:120px;border-radius:10px;overflow:hidden}.rimg .fph{min-height:90px;font-size:.75rem}
+@media(prefers-reduced-motion:reduce){.nimg img,.rimg img{transition:none}}
 .notes{position:relative;z-index:3;width:min(1100px,100%);margin-top:34px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .note{position:relative;background:#fffbe6;border-radius:6px 6px 14px 14px;padding:16px 16px 14px;box-shadow:0 12px 26px rgba(10,30,70,.18);transform:rotate(var(--r,0deg));animation:pop .5s cubic-bezier(.2,.9,.25,1.3) both}
 .note:nth-child(3n+2){background:#e9f6ff}.note:nth-child(3n){background:#eefbea}
@@ -134,7 +138,7 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .nrow b{display:block}
 .nrow p{margin-top:3px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 .nrow time{font-size:.76rem;font-weight:800;opacity:.55;white-space:nowrap}
-.nrow a img{display:block;margin-top:8px;width:120px;height:90px;object-fit:cover;border-radius:10px}
+.nrow a img{display:block;width:120px;height:90px;object-fit:cover}
 .nrow .del{position:static;border:0;background:none;font-size:18px;cursor:pointer}
 .pager{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:6px}
 .pager button{font:inherit;font-weight:900;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #17325c;background:#fff;color:#17325c;cursor:pointer}
@@ -432,36 +436,42 @@ const dname=document.getElementById('dname'), dtext=document.getElementById('dte
 EMO.forEach(e=>{const b=document.createElement('button');b.type='button';setEmo(b,e);b.setAttribute('aria-label','İfade');if(e===emo)b.classList.add('on');
   b.onclick=()=>{emo=e;emos.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};emos.appendChild(b);});
 dtext.addEventListener('input',()=>dcount.textContent=dtext.value.length+' / 400');
-let ADMIN=''; try{const q=new URLSearchParams(location.search).get('yonetim'); if(q)localStorage.setItem('skAdmin',q); ADMIN=localStorage.getItem('skAdmin')||'';}catch(e){}
 try{dname.value=localStorage.getItem('skName')||'';}catch(e){}
 function ago(t){const d=(Date.now()-t)/1000;if(d<60)return'az önce';if(d<3600)return Math.floor(d/60)+' dk önce';if(d<86400)return Math.floor(d/3600)+' saat önce';if(d<604800)return Math.floor(d/86400)+' gün önce';return new Date(t).toLocaleDateString('tr-TR');}
+// Fotoğraf: tamamı inip çözülünce sayfaya konur; olmazsa bir kez daha denenir
+function fotoEl(it,cls){
+  const a=document.createElement('a');a.className=cls+' fbek';a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';
+  const ph=document.createElement('span');ph.className='fph';ph.textContent='Fotoğraf yükleniyor…';a.appendChild(ph);
+  const yukle=(deneme)=>{
+    const im=new Image();im.alt=it.name+' adlı kişinin pist fotoğrafı';im.decoding='async';
+    const tamam=()=>{a.replaceChildren(im);a.classList.remove('fbek');requestAnimationFrame(()=>im.classList.add('ok'));};
+    const hata=()=>{if(deneme<2)setTimeout(()=>yukle(deneme+1),1500);else ph.textContent='Fotoğraf açılamadı. Görmek için dokun.';};
+    im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(tamam,tamam);};
+    im.onerror=hata;
+    im.src='/api/foto?id='+it.id+(deneme?'&t='+deneme:'');
+  };
+  yukle(0);return a;
+}
 function noteEl(it,i){
   const n=document.createElement('div');n.className='note';n.style.setProperty('--r',((i*37)%7-3)+'deg');
   const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.className='ne';setEmo(e,it.emoji);w.append(e,document.createTextNode(it.name));
   const p=document.createElement('p');p.textContent=it.msg; const tm=dateEl(it.t);
   n.append(w,p);
-  if(it.f){const a=document.createElement('a');a.className='nimg';a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';
-    const im=document.createElement('img');im.src='/api/foto?id='+it.id;im.loading='lazy';im.alt=it.name+' adlı kişinin pist fotoğrafı';a.appendChild(im);n.appendChild(a);}
+  if(it.f)n.appendChild(fotoEl(it,'nimg'));
   n.appendChild(tm);
-  if(ADMIN){const x=document.createElement('button');x.className='del';x.title='Sil';x.innerHTML=UICONS.cop;x.onclick=async()=>{
-    if(!confirm('Bu yorum silinsin mi?'))return;
-    const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});
-    if(r.ok)n.remove();else alert('Silinemedi (anahtar yanlış olabilir).');};n.appendChild(x);}
   return n;
 }
 function dateEl(t){const d=new Date(t),tm=document.createElement('time');tm.dateTime=d.toISOString();
   tm.textContent=d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
   tm.title=d.toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});return tm;}
-function delBtn(it,node){const x=document.createElement('button');x.className='del';x.title='Sil';x.setAttribute('aria-label','Notu sil');x.innerHTML=UICONS.cop;
-  x.onclick=async()=>{if(!confirm('Bu yorum silinsin mi?'))return;const r=await fetch('/api/yorumlar?id='+encodeURIComponent(it.id),{method:'DELETE',headers:{'x-admin-key':ADMIN}});if(r.ok)node.remove();else alert('Silinemedi (yetki yok ya da oturum bitti).');};return x;}
 // 2. sayfa ve sonrası: liste görünümü
 function rowEl(it){
   const r=document.createElement('div');r.className='nrow';
   const e=document.createElement('span');e.className='em';setEmo(e,it.emoji);
   const bd=document.createElement('div');bd.className='bd';const b=document.createElement('b');b.textContent=it.name;
   const p=document.createElement('p');p.textContent=it.msg;bd.append(b,p);
-  if(it.f){const a=document.createElement('a');a.href='/api/foto?id='+it.id;a.target='_blank';a.rel='noopener';const im=document.createElement('img');im.src='/api/foto?id='+it.id;im.loading='lazy';im.alt=it.name+' adlı kişinin pist fotoğrafı';a.appendChild(im);bd.appendChild(a);}
-  r.append(e,bd,dateEl(it.t));if(ADMIN)r.appendChild(delBtn(it,r));return r;
+  if(it.f)bd.appendChild(fotoEl(it,'rimg'));
+  r.append(e,bd,dateEl(it.t));return r;
 }
 function pagerEl(cur,tot){
   const nav=document.createElement('nav');nav.className='pager';nav.setAttribute('aria-label','Defter sayfaları');
@@ -492,10 +502,10 @@ dfoto.addEventListener('change',()=>{
   dpbtxt.textContent='Hazırlanıyor…';
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
-    const m=1000,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
+    const m=900,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}
+    let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>330000&&q>.45){q-=.07;d=c.toDataURL('image/jpeg',q);}
     URL.revokeObjectURL(url);
     if(d.length>650000){clearFoto();dmsg.className='dmsg err';dmsg.textContent='Fotoğraf çok büyük, başka bir fotoğraf dene.';return;}
     FOTO=d;dprevimg.src=d;dprev.hidden=false;dpbtxt.textContent='Fotoğrafı değiştir';

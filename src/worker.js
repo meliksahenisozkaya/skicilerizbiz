@@ -106,7 +106,7 @@ async function photo(req, env, url){
   if(!row||!row.foto) return new Response('Bulunamadı',{status:404});
   // Onaylanmamış fotoğrafı sadece yönetici görebilir
   if(!row.ok&&!(await isAdmin(req,env))) return new Response('Bulunamadı',{status:404});
-  const bin=Uint8Array.from(atob(row.foto.split(',')[1]),c=>c.charCodeAt(0));
+  const raw=atob(row.foto.split(',')[1]),bin=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bin[i]=raw.charCodeAt(i);
   return new Response(bin,{headers:{'Content-Type':'image/jpeg','Cache-Control':row.ok?'public, max-age=86400':'no-store','X-Content-Type-Options':'nosniff'}});
 }
 
