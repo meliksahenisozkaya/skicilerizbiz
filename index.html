@@ -87,6 +87,14 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .dmsg.err{color:#d64545}.dmsg.ok{color:#2f855a}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .cf-turnstile{margin-top:10px;min-height:65px}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;background:#fff;color:#17325c;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(10,30,70,.35);cursor:default}
+.inst[hidden]{display:none}
+.inst img{width:48px;height:48px;border-radius:12px;flex-shrink:0}
+.inst b{display:block}
+.inst p{font-size:.85rem;opacity:.8;margin-top:2px;line-height:1.35}
+.inst .ia{display:flex;flex-direction:column;gap:6px;margin-left:auto}
+.inst button{font:inherit;font-weight:900;font-size:14px;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;border:2px solid #17325c;background:#fff;color:#17325c}
+.inst button.pri{background:#1f5fb0;border-color:#1f5fb0;color:#fff}
 .hizcta{flex-direction:column;justify-content:flex-start;padding-top:110px;min-height:auto;padding-bottom:40px;cursor:default}
 .hcard{position:relative;z-index:3;width:min(560px,100%);background:linear-gradient(180deg,#0d1a38,#1d3260);color:#eaf6ff;border-radius:22px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(10,30,70,.3)}
 .hcard svg{width:120px;height:80px}
@@ -135,6 +143,9 @@ footer p{margin-top:8px;opacity:.7}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/192.png">
 <meta name="theme-color" content="#0d1a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skicileriz">
 </head>
 <body>
 <canvas id="tracks"></canvas>
@@ -157,6 +168,12 @@ footer p{margin-top:8px;opacity:.7}
   </div>
   <div class="hint">Kaydır… ama yetiye yakalanma<span>⌄</span></div>
 </section>
+
+<div class="inst" id="inst" hidden role="dialog" aria-label="Ana ekrana ekle">
+  <img src="/icons/192.png" alt="">
+  <div><b>Skicileriz Biz'i ana ekrana ekle</b><p id="instTxt">Siteyi uygulama gibi tek dokunuşla aç.</p></div>
+  <div class="ia"><button class="pri" id="instBtn" type="button">Ekle</button><button id="instNo" type="button">Sonra</button></div>
+</div>
 
 <div id="quiz-root"></div>
 
@@ -401,7 +418,7 @@ function frame(now){
 // iPhone dahil her cihazda çalışsın: kısa dokunuş/tık = atış, kaydırma = atış yok
 let down=null;
 function throwAt(x,y){const el=document.createElement('div');el.className='ball';fx.appendChild(el);balls.push({el,sx:W/2,sy:H+20,tx:x,ty:y,t0:performance.now()});}
-addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note,.qbox,.hcard')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerdown',e=>{down=e.target.closest('.card,.dform,.note,.qbox,.hcard,.inst')?null:{x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
 addEventListener('pointerup',e=>{
   if(!down)return; const d=down; down=null;
   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<12 && performance.now()-d.t<600) throwAt(e.clientX,e.clientY);
@@ -519,6 +536,22 @@ document.getElementById('dform').addEventListener('submit',async e=>{
 loadNotes();
 
 requestAnimationFrame(frame);
+</script>
+<script>
+// ---- ana ekrana ekleme (tüm site uygulama gibi açılır) ----
+(function(){
+  const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instBtn');
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let no=false;try{no=localStorage.getItem('skInstNo')==='1';}catch(e){}
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!no&&!app)box.hidden=false;});
+  if(ios&&!app&&!no){txt.textContent='Paylaş düğmesine (kare ve yukarı ok) dokun, sonra "Ana Ekrana Ekle"yi seç. Safari\'de altta, Chrome\'da adres çubuğunun sağında.';btn.hidden=true;setTimeout(()=>{box.hidden=false;},2500);}
+  btn.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice;}catch(e){}ev=null;box.hidden=true;};
+  document.getElementById('instNo').onclick=()=>{box.hidden=true;try{localStorage.setItem('skInstNo','1');}catch(e){}};
+  addEventListener('appinstalled',()=>{box.hidden=true;});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
 </script>
 <script src="/quiz.js"></script>
 </body>

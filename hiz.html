@@ -149,7 +149,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let instNo=false;try{instNo=localStorage.getItem('skInstNo')==='1';}catch(e){}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!instNo&&!standalone)$('inst').hidden=false;});
-if(isIOS&&!standalone&&!instNo){$('inst').hidden=false;$('instTxt').textContent='Safari\'de alttaki Paylaş düğmesine (kare ve yukarı ok) dokun, sonra "Ana Ekrana Ekle"yi seç.';$('instBtn').hidden=true;}
+if(isIOS&&!standalone&&!instNo){$('inst').hidden=false;$('instTxt').textContent='Paylaş düğmesine (kare ve yukarı ok) dokun, sonra "Ana Ekrana Ekle"yi seç. Safari\'de altta, Chrome\'da adres çubuğunun sağında.';$('instBtn').hidden=true;}
 $('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice;}catch(e){}deferred=null;$('inst').hidden=true;};
 $('instNo').onclick=()=>{$('inst').hidden=true;try{localStorage.setItem('skInstNo','1');}catch(e){}};
 addEventListener('appinstalled',()=>{$('inst').hidden=true;});
