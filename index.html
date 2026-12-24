@@ -74,7 +74,11 @@ section{position:relative;min-height:100vh;display:flex;align-items:center;justi
 .defter{flex-direction:column;justify-content:flex-start;padding-top:110px;cursor:default}
 .dform{position:relative;z-index:3;width:min(560px,100%);background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(10,30,70,.25);border:2px solid #17325c}
 .dform input,.dform textarea{width:100%;font:inherit;font-size:16px;color:#17325c;border:2px solid #cfe0f5;border-radius:12px;padding:10px 12px;background:#f7fbff;outline:none}
-.dform input:focus,.dform textarea:focus{border-color:#2b6cb0;background:#fff}
+.dform input:focus,.dform textarea:focus,.dform select:focus{border-color:#2b6cb0;background-color:#fff}
+.dform select{width:100%;font:inherit;font-size:16px;font-weight:700;color:#17325c;border:2px solid #cfe0f5;border-radius:12px;padding:10px 40px 10px 12px;min-height:48px;margin-top:10px;outline:none;appearance:none;-webkit-appearance:none;background:#f7fbff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317325c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nmk{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 10px 4px 7px;border-radius:999px;background:rgba(23,50,92,.09);color:#17325c;font-weight:800;font-size:.82rem;max-width:100%}
+.nmk svg{width:14px;height:14px;flex-shrink:0;color:#d64545}.nmk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dform textarea{min-height:96px;resize:vertical;margin-top:10px}
 .emos{display:grid;grid-template-columns:repeat(6,minmax(0,52px));gap:8px;margin-top:10px}
 .emos button{font-size:22px;width:100%;aspect-ratio:1;min-height:44px;border-radius:12px;border:2px solid #cfe0f5;background:#f7fbff;cursor:pointer;padding:0}
@@ -205,6 +209,8 @@ footer p{margin-top:8px;opacity:.7}
     <input class="hp" id="dweb" tabindex="-1" aria-hidden="true" placeholder="website">
     <div class="emos" id="emos"></div>
     <textarea id="dtext" maxlength="400" placeholder="Pistten bir anı, yetiye bir mesaj ya da kayakçılara bir tavsiye…"></textarea>
+    <label class="sr" for="dmerkez">Kayak merkezi</label>
+    <select id="dmerkez"><option value="">Kayak merkezi seç (isteğe bağlı)</option></select>
     <div class="dphoto">
       <label class="dpbtn" for="dfoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg><span id="dpbtxt">Fotoğraf ekle (isteğe bağlı)</span></label>
       <input id="dfoto" type="file" accept="image/*" hidden>
@@ -452,11 +458,15 @@ function fotoEl(it,cls){
   };
   yukle(0);return a;
 }
+function mkEl(it){const d=document.createElement('div');d.className='nmk';
+  d.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  const t=document.createElement('span');t.textContent=it.mk;d.appendChild(t);return d;}
 function noteEl(it,i){
   const n=document.createElement('div');n.className='note';n.style.setProperty('--r',((i*37)%7-3)+'deg');
   const w=document.createElement('div');w.className='who';const e=document.createElement('span');e.className='ne';setEmo(e,it.emoji);w.append(e,document.createTextNode(it.name));
   const p=document.createElement('p');p.textContent=it.msg; const tm=dateEl(it.t);
   n.append(w,p);
+  if(it.mk)n.appendChild(mkEl(it));
   if(it.f)n.appendChild(fotoEl(it,'nimg'));
   n.appendChild(tm);
   return n;
@@ -470,6 +480,7 @@ function rowEl(it){
   const e=document.createElement('span');e.className='em';setEmo(e,it.emoji);
   const bd=document.createElement('div');bd.className='bd';const b=document.createElement('b');b.textContent=it.name;
   const p=document.createElement('p');p.textContent=it.msg;bd.append(b,p);
+  if(it.mk)bd.appendChild(mkEl(it));
   if(it.f)bd.appendChild(fotoEl(it,'rimg'));
   r.append(e,bd,dateEl(it.t));return r;
 }
@@ -493,6 +504,8 @@ async function loadNotes(page=1,jump=false){
 }
 // ---- Nota fotoğraf ekleme: telefonda küçültülür (en çok 1000 px, JPEG) ----
 let FOTO='';
+const dmerkez=document.getElementById('dmerkez');
+fetch('/api/merkezler').then(r=>r.json()).then(j=>{(j.items||[]).slice().sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.ad+' ('+m.il+')';dmerkez.appendChild(o);});}).catch(()=>{});
 const dfoto=document.getElementById('dfoto'),dprev=document.getElementById('dprev'),dprevimg=document.getElementById('dprevimg'),dpbtxt=document.getElementById('dpbtxt');
 function clearFoto(){FOTO='';dprev.hidden=true;dprevimg.removeAttribute('src');dpbtxt.textContent='Fotoğraf ekle (isteğe bağlı)';}
 document.getElementById('dprm').onclick=clearFoto;
@@ -520,7 +533,7 @@ document.getElementById('dform').addEventListener('submit',async e=>{
   let ts='';try{ts=(window.turnstile&&turnstile.getResponse('#dts'))||'';}catch(_){}
   if(!ts){dmsg.className='dmsg err';dmsg.textContent='Önce robot olmadığını doğrula 🤖';return;}
   dsend.disabled=true; dmsg.textContent='Gönderiliyor…';
-  try{const r=await fetch('/api/yorumlar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:dname.value,msg:dtext.value,emoji:emo,ts,foto:FOTO||undefined,website:document.getElementById('dweb').value})});
+  try{const r=await fetch('/api/yorumlar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:dname.value,msg:dtext.value,emoji:emo,ts,merkez:dmerkez.value,foto:FOTO||undefined,website:document.getElementById('dweb').value})});
     const j=await r.json();
     if(!r.ok){dmsg.className='dmsg err';dmsg.textContent=j.error||'Bir sorun oldu.';}
     else{lastSend=Date.now();try{localStorage.setItem('skName',dname.value);}catch(_){}

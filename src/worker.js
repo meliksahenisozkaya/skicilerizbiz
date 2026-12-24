@@ -33,6 +33,8 @@ function clean(s, n) {
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 let ready=false;
+// nota kayak merkezinin adını ekle
+const notGor=r=>({id:r.id,name:r.name,msg:r.msg,emoji:r.emoji,t:r.t,f:r.f,mk:MID.get(r.merkez)?.ad||''});
 async function ensure(db){
   if(ready)return;
   await db.prepare("CREATE TABLE IF NOT EXISTS yorumlar (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, msg TEXT NOT NULL, emoji TEXT NOT NULL, t INTEGER NOT NULL)").run();
@@ -40,6 +42,8 @@ async function ensure(db){
   try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN ok INTEGER NOT NULL DEFAULT 1").run(); }catch(e){}
   // Nota eklenen fotoğraf (küçültülmüş JPEG, base64)
   try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN foto TEXT").run(); }catch(e){}
+  // Notun yazıldığı kayak merkezi (isteğe bağlı, merkez kimliği)
+  try{ await db.prepare("ALTER TABLE yorumlar ADD COLUMN merkez TEXT NOT NULL DEFAULT ''").run(); }catch(e){}
   ready=true;
 }
 // ---- Yönetim girişi (kullanıcı adı + şifre → 7 günlük imzalı oturum) ----
@@ -117,15 +121,15 @@ async function api(req, env, url){
     if(req.method==='GET'){
       if(url.searchParams.get('bekleyen')){
         if(!(await isAdmin(req,env))) return json({error:'Yetkin yok'},403);
-        const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
-        return json({items:results});
+        const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,merkez,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=0 ORDER BY id DESC LIMIT 100").all();
+        return json({items:results.map(notGor)});
       }
       // sayfalı liste: ?sayfa=1&adet=10
       const adet=Math.min(100,Math.max(1,parseInt(url.searchParams.get('adet'))||10));
       const sayfa=Math.max(1,parseInt(url.searchParams.get('sayfa'))||1);
       const tot=await env.DB.prepare("SELECT COUNT(*) AS n FROM yorumlar WHERE ok=1").first();
-      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT ? OFFSET ?").bind(adet,(sayfa-1)*adet).all();
-      return json({items:results,toplam:tot.n,sayfa,sayfaSayisi:Math.max(1,Math.ceil(tot.n/adet))});
+      const {results}=await env.DB.prepare("SELECT id,name,msg,emoji,t,merkez,(foto IS NOT NULL) AS f FROM yorumlar WHERE ok=1 ORDER BY id DESC LIMIT ? OFFSET ?").bind(adet,(sayfa-1)*adet).all();
+      return json({items:results.map(notGor),toplam:tot.n,sayfa,sayfaSayisi:Math.max(1,Math.ceil(tot.n/adet))});
     }
     if(req.method==='POST'){
       let body={}; try{body=await req.json();}catch{}
@@ -145,7 +149,8 @@ async function api(req, env, url){
         if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(foto)) return json({error:'Fotoğraf okunamadı, başka bir fotoğraf dene.'},400);
         if(foto.length>700000) return json({error:'Fotoğraf çok büyük.'},400);
       }
-      await env.DB.prepare("INSERT INTO yorumlar (name,msg,emoji,t,ok,foto) VALUES (?,?,?,?,0,?)").bind(name,msg,emoji,Date.now(),foto).run();
+      const merkez=MID.has(body.merkez)?body.merkez:'';
+      await env.DB.prepare("INSERT INTO yorumlar (name,msg,emoji,t,ok,foto,merkez) VALUES (?,?,?,?,0,?,?)").bind(name,msg,emoji,Date.now(),foto,merkez).run();
       return json({ok:true,pending:true});
     }
     if(req.method==='PATCH'){
